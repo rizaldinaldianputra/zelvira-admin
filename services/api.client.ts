@@ -62,8 +62,13 @@ class ApiClient {
     const controller = new AbortController();
     // Use a very short timeout during build to prevent hanging the entire process
     const isBuild = process.env.NODE_ENV === 'production' && typeof window === 'undefined';
-    const timeoutDuration = isBuild ? 3000 : 10000;
-    const timeoutId = setTimeout(() => controller.abort(), timeoutDuration);
+    const isLongRunning =
+      cleanEndpoint.includes('/marketplace/') ||
+      cleanEndpoint.includes('/social/') ||
+      cleanEndpoint.includes('/upload') ||
+      cleanEndpoint.includes('/sync');
+    const timeoutDuration = isBuild ? 3000 : isLongRunning ? 120000 : 30000;
+    const timeoutId = setTimeout(() => controller.abort(new Error('Request timeout')), timeoutDuration);
 
     try {
       const response = await fetch(url, {
