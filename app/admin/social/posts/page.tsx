@@ -955,15 +955,96 @@ export default function SocialPostsPage() {
                       Content Creator Studio
                     </span>
                   </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={handleOpenProductPicker}
-                    className="rounded-xl border-pink-200 text-pink-600 hover:bg-pink-50 dark:hover:bg-pink-950/20 text-xs font-bold gap-1.5 h-7"
-                  >
-                    <ShoppingBag className="w-3.5 h-3.5" /> Pilih Produk dari API
-                  </Button>
+                  <div className="relative w-full sm:w-72">
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Input
+                        value={productSearch}
+                        onFocus={() => {
+                          if (products.length === 0) {
+                            handleOpenProductPicker();
+                          }
+                          setShowProductPicker(true);
+                        }}
+                        onChange={(e) => {
+                          setProductSearch(e.target.value);
+                          if (products.length === 0) {
+                            handleOpenProductPicker();
+                          }
+                          setShowProductPicker(true);
+                        }}
+                        placeholder="Cari & pilih produk dari API..."
+                        className="h-8 pl-8 pr-7 rounded-xl border-pink-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold"
+                      />
+                      {productSearch && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setProductSearch('');
+                            setShowProductPicker(false);
+                          }}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+
+                    {showProductPicker && (
+                      <div className="absolute right-0 z-50 mt-1.5 w-full sm:w-80 max-h-72 overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl divide-y divide-slate-100 dark:divide-slate-800">
+                        {loadingProducts ? (
+                          <div className="p-4 text-xs text-slate-500 flex items-center gap-2">
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-pink-500" /> Memuat produk...
+                          </div>
+                        ) : (
+                          products
+                            .filter((p) =>
+                              !productSearch.trim() ||
+                              p.name?.toLowerCase().includes(productSearch.toLowerCase())
+                            )
+                            .slice(0, 20)
+                            .map((product) => {
+                              const thumb = formatImageUrl(
+                                product.thumbnailUrl || product.imageUrl || product.images?.[0] || ''
+                              );
+                              return (
+                                <button
+                                  key={product.id}
+                                  type="button"
+                                  onClick={() => {
+                                    handleSelectProduct(product);
+                                    setProductSearch(product.name || '');
+                                  }}
+                                  className="w-full text-left px-3 py-2.5 hover:bg-pink-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-3"
+                                >
+                                  {thumb ? (
+                                    <img
+                                      src={thumb}
+                                      alt={product.name}
+                                      className="w-9 h-9 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                                    />
+                                  ) : (
+                                    <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
+                                      <ShoppingBag className="w-4 h-4 text-slate-400" />
+                                    </div>
+                                  )}
+                                  <div className="min-w-0 flex-1">
+                                    <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                                      {product.name}
+                                    </p>
+                                    {product.price && (
+                                      <p className="text-[10px] font-semibold text-pink-600 dark:text-pink-400">
+                                        Rp {Number(product.price).toLocaleString('id-ID')}
+                                      </p>
+                                    )}
+                                  </div>
+                                </button>
+                              );
+                            })
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 <CardContent className="p-5 space-y-4">
