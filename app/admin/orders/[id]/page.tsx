@@ -353,7 +353,7 @@ export default function OrderDetailsPage({ params }: PageProps) {
             <div>
               <h1 className="text-2xl font-black tracking-tight text-slate-900">ZELVIRA FASHION</h1>
               <p className="text-[11px] text-slate-600 mt-1">Official E-Commerce Store &amp; Apparel</p>
-              <p className="text-[11px] text-slate-500">Website: https://zelvira.my.id | CS: +62 812-3456-7890</p>
+              <p className="text-[11px] text-slate-500">Website: https://zelvira.co.id | CS: +62 812-3456-7890</p>
             </div>
             <div className="text-right">
               <h2 className="text-xl font-bold uppercase tracking-wider text-pink-600 font-mono">FAKTUR / INVOICE</h2>

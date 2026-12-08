@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'storage.zelvira.my.id',
+        hostname: 'storage.zelvira.co.id',
         pathname: '/**',
       },
       {
@@ -20,12 +20,12 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'admin.zelvira.my.id',
+        hostname: 'admin.zelvira.co.id',
         pathname: '/**',
       },
       {
         protocol: 'https',
-        hostname: 'zelvira.my.id',
+        hostname: 'zelvira.co.id',
         pathname: '/**',
       },
       {
@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'storage.zelvira.my.id',
+        hostname: 'storage.zelvira.co.id',
         pathname: '/**',
       },
       {
@@ -45,7 +45,7 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'store.zelvira.my.id',
+        hostname: 'store.zelvira.co.id',
         pathname: '/**',
       },
       {

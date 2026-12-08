@@ -302,7 +302,7 @@ export default function AppSettingsIntegrationsPage() {
         { label: 'Server Key', value: '••••••••••••••••••••••••••••••••', isSecret: true },
         { label: 'Client Key', value: 'Mid-client-DDoZuhWWIzZo_1js' },
         { label: 'Webhook Callback URL', value: 'https://api.zelvira.co.id/api/v1/callbacks/midtrans' },
-        { label: 'Redirect Finish URL', value: 'https://zelvira.my.id/payment/finish' },
+        { label: 'Redirect Finish URL', value: 'https://zelvira.co.id/payment/finish' },
       ],
     },
   ];
