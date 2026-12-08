@@ -959,16 +959,16 @@ export default function SocialPostsPage() {
                     <div className="relative">
                       <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <Input
-                        value={productSearch}
+                        value={catalogSearch}
                         onFocus={() => {
-                          if (products.length === 0) {
+                          if (catalogProducts.length === 0) {
                             handleOpenProductPicker();
                           }
                           setShowProductPicker(true);
                         }}
                         onChange={(e) => {
-                          setProductSearch(e.target.value);
-                          if (products.length === 0) {
+                          setCatalogSearch(e.target.value);
+                          if (catalogProducts.length === 0) {
                             handleOpenProductPicker();
                           }
                           setShowProductPicker(true);
@@ -976,11 +976,11 @@ export default function SocialPostsPage() {
                         placeholder="Cari & pilih produk dari API..."
                         className="h-8 pl-8 pr-7 rounded-xl border-pink-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold"
                       />
-                      {productSearch && (
+                      {catalogSearch && (
                         <button
                           type="button"
                           onClick={() => {
-                            setProductSearch('');
+                            setCatalogSearch('');
                             setShowProductPicker(false);
                           }}
                           className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
@@ -992,15 +992,15 @@ export default function SocialPostsPage() {
 
                     {showProductPicker && (
                       <div className="absolute right-0 z-50 mt-1.5 w-full sm:w-80 max-h-72 overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl divide-y divide-slate-100 dark:divide-slate-800">
-                        {loadingProducts ? (
+                        {isLoadingCatalog ? (
                           <div className="p-4 text-xs text-slate-500 flex items-center gap-2">
-                            <Loader2 className="w-3.5 h-3.5 animate-spin text-pink-500" /> Memuat produk...
+                            <RefreshCw className="w-3.5 h-3.5 animate-spin text-pink-500" /> Memuat produk...
                           </div>
                         ) : (
-                          products
+                          catalogProducts
                             .filter((p) =>
-                              !productSearch.trim() ||
-                              p.name?.toLowerCase().includes(productSearch.toLowerCase())
+                              !catalogSearch.trim() ||
+                              p.name?.toLowerCase().includes(catalogSearch.toLowerCase())
                             )
                             .slice(0, 20)
                             .map((product) => {
@@ -1013,7 +1013,7 @@ export default function SocialPostsPage() {
                                   type="button"
                                   onClick={() => {
                                     handleSelectProduct(product);
-                                    setProductSearch(product.name || '');
+                                    setCatalogSearch(product.name || '');
                                   }}
                                   className="w-full text-left px-3 py-2.5 hover:bg-pink-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-3"
                                 >
