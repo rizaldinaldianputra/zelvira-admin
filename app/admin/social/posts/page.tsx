@@ -2275,8 +2275,8 @@ export default function SocialPostsPage() {
         </Card>
       )}
 
-      {/* Product Catalog Picker Modal */}
-      {showProductPicker && (
+      {/* Product Catalog Picker Modal (replaced by inline searchable dropdown) */}
+      {false && showProductPicker && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
           <div className="bg-white dark:bg-slate-900 max-w-2xl w-full rounded-3xl p-6 border border-slate-200 dark:border-white/10 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-white/5">
