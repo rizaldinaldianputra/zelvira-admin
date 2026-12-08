@@ -2003,11 +2003,25 @@ export default function SocialPostsPage() {
 
                         <div className="space-y-1 min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            {post.targetPlatforms.split(',').map((plt) => (
-                              <span key={plt} className="text-[9px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 px-2 py-0.5 rounded-full">
-                                {plt.trim()}
-                              </span>
-                            ))}
+                            {post.targetPlatforms.split(',').map((plt) => {
+                              const pName = plt.trim();
+                              const isPlatformFailed =
+                                post.status === 'FAILED' ||
+                                (post.errorMessage &&
+                                  post.errorMessage.toLowerCase().includes(pName.toLowerCase()));
+                              return (
+                                <span
+                                  key={plt}
+                                  className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${
+                                    isPlatformFailed
+                                      ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-800'
+                                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10'
+                                  }`}
+                                >
+                                  {pName}{isPlatformFailed ? ' (Gagal)' : ''}
+                                </span>
+                              );
+                            })}
 
                             {post.status === 'PUBLISHED' && (
                               <Badge className="bg-emerald-600 text-[10px]">
