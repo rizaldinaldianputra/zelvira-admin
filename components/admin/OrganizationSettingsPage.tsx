@@ -13,7 +13,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import {
   Building2, MapPin, Phone, Mail, Instagram, Facebook,
   Youtube, Twitter, Play, Apple, Map, Globe, Save, Loader2,
-  Smartphone, ChevronDown
+  Smartphone, ChevronDown,
+  Linkedin
 } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 
@@ -28,6 +29,7 @@ const orgSchema = z.object({
   youtubeUrl: z.string().url('URL tidak valid').optional().nullable().or(z.literal('')),
   tiktokUrl: z.string().url('URL tidak valid').optional().nullable().or(z.literal('')),
   playstoreUrl: z.string().url('URL tidak valid').optional().nullable().or(z.literal('')),
+  linkedinkUrl: z.string().url('URL tidak valid').optional().nullable().or(z.literal('')),
   appstoreUrl: z.string().url('URL tidak valid').optional().nullable().or(z.literal('')),
   latitude: z.number().optional().nullable(),
   longitude: z.number().optional().nullable(),
@@ -96,6 +98,7 @@ export default function OrganizationSettingsPage() {
           twitterUrl: data.twitterUrl || '',
           youtubeUrl: data.youtubeUrl || '',
           tiktokUrl: data.tiktokUrl || '',
+          linkedinkUrl: data.linkedinUrl ||'',
           playstoreUrl: data.playstoreUrl || '',
           appstoreUrl: data.appstoreUrl || '',
         });
@@ -373,6 +376,8 @@ export default function OrganizationSettingsPage() {
                 { name: 'twitterUrl', label: 'Twitter', icon: Twitter },
                 { name: 'youtubeUrl', label: 'Youtube', icon: Youtube },
                 { name: 'tiktokUrl', label: 'TikTok', icon: Play },
+                                { name: 'linkedinUrl', label: 'Linkedin', icon: Linkedin },
+
               ].map((social) => (
                 <FormField
                   key={social.name}

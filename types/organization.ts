@@ -9,6 +9,7 @@ export interface Organization {
   twitterUrl?: string | null;
   youtubeUrl?: string | null;
   tiktokUrl?: string | null;
+  linkedinUrl?: string | null;
   playstoreUrl?: string | null;
   appstoreUrl?: string | null;
   latitude?: number | null;
