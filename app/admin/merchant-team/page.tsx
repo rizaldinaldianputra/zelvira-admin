@@ -14,6 +14,26 @@ export default function MerchantTeamPage() {
   const [members, setMembers] = useState<MerchantMember[]>([]);
   const [userIdInput, setUserIdInput] = useState('');
   const [role, setRole] = useState<MerchantMember['role']>('STAFF_INVENTORY');
+  const [selectedMenus, setSelectedMenus] = useState<string[]>(['dashboard', 'products', 'orders']);
+
+  const MENU_OPTIONS = [
+    { key: 'dashboard', label: 'Dashboard' },
+    { key: 'products', label: 'Master Produk' },
+    { key: 'orders', label: 'Order Masuk' },
+    { key: 'purchase_orders', label: 'Purchase Orders' },
+    { key: 'goods_receipts', label: 'Goods Receipts' },
+    { key: 'stock_transactions', label: 'Stock Transactions' },
+    { key: 'suppliers', label: 'Suppliers' },
+    { key: 'merchant_finance', label: 'Keuangan & Withdraw' },
+    { key: 'merchant_team', label: 'Tim Merchant' },
+    { key: 'profile', label: 'Profile & Toko' },
+  ];
+
+  const toggleMenu = (key: string) => {
+    setSelectedMenus((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+    );
+  };
 
   useEffect(() => {
     MerchantPortalService.getMyMerchants().then((list) => {
@@ -34,7 +54,7 @@ export default function MerchantTeamPage() {
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedId || !userIdInput) return;
-    await MerchantPortalService.addMember(selectedId, Number(userIdInput), role);
+    await MerchantPortalService.addMember(selectedId, Number(userIdInput), role, selectedMenus.join(','));
     setUserIdInput('');
     await loadMembers(selectedId);
   };
@@ -65,27 +85,44 @@ export default function MerchantTeamPage() {
         )}
       </div>
 
-      <form onSubmit={handleAdd} className="flex flex-col sm:flex-row gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-        <Input
-          type="number"
-          placeholder="User ID yang akan ditambahkan"
-          value={userIdInput}
-          onChange={(e) => setUserIdInput(e.target.value)}
-          required
-        />
-        <select
-          value={role}
-          onChange={(e) => setRole(e.target.value as MerchantMember['role'])}
-          className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
-        >
-          <option value="MANAGER">MANAGER</option>
-          <option value="STAFF_INVENTORY">STAFF_INVENTORY</option>
-          <option value="STAFF_ORDER">STAFF_ORDER</option>
-          <option value="STAFF_FINANCE">STAFF_FINANCE</option>
-        </select>
-        <Button type="submit" disabled={!selectedId} className="shrink-0">
-          <UserPlus className="h-4 w-4 mr-2" /> Tambah Anggota
-        </Button>
+      <form onSubmit={handleAdd} className="space-y-4 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Input
+            type="number"
+            placeholder="User ID yang akan ditambahkan"
+            value={userIdInput}
+            onChange={(e) => setUserIdInput(e.target.value)}
+            required
+          />
+          <select
+            value={role}
+            onChange={(e) => setRole(e.target.value as MerchantMember['role'])}
+            className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
+          >
+            <option value="MANAGER">MANAGER</option>
+            <option value="STAFF_INVENTORY">STAFF_INVENTORY</option>
+            <option value="STAFF_ORDER">STAFF_ORDER</option>
+            <option value="STAFF_FINANCE">STAFF_FINANCE</option>
+          </select>
+          <Button type="submit" disabled={!selectedId} className="shrink-0">
+            <UserPlus className="h-4 w-4 mr-2" /> Tambah Anggota
+          </Button>
+        </div>
+        <div>
+          <p className="text-xs font-medium text-slate-500 mb-2">Akses Menu Staff:</p>
+          <div className="flex flex-wrap gap-2">
+            {MENU_OPTIONS.map((opt) => (
+              <label key={opt.key} className="inline-flex items-center gap-1.5 text-xs bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-lg cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={selectedMenus.includes(opt.key)}
+                  onChange={() => toggleMenu(opt.key)}
+                />
+                {opt.label}
+              </label>
+            ))}
+          </div>
+        </div>
       </form>
 
       <Table>
@@ -93,6 +130,7 @@ export default function MerchantTeamPage() {
           <TableRow>
             <TableHead>User ID</TableHead>
             <TableHead>Role</TableHead>
+            <TableHead>Akses Menu</TableHead>
             <TableHead className="text-right">Aksi</TableHead>
           </TableRow>
         </TableHeader>
@@ -101,6 +139,9 @@ export default function MerchantTeamPage() {
             <TableRow key={m.id}>
               <TableCell data-label="User ID">#{m.userId}</TableCell>
               <TableCell data-label="Role"><Badge variant="secondary">{m.role}</Badge></TableCell>
+              <TableCell data-label="Akses Menu" className="text-xs text-slate-500">
+                {m.role === 'OWNER' ? 'Semua Menu Merchant' : (m.menuKeys || '-')}
+              </TableCell>
               <TableCell data-label="Aksi" className="text-right">
                 {m.role !== 'OWNER' && (
                   <Button size="sm" variant="destructive" onClick={() => handleRemove(m.userId)}>

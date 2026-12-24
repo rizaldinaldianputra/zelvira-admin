@@ -75,6 +75,7 @@ export interface MerchantMember {
   merchantId: number;
   userId: number;
   role: 'OWNER' | 'MANAGER' | 'STAFF_INVENTORY' | 'STAFF_ORDER' | 'STAFF_FINANCE';
+  menuKeys?: string;
   isActive: boolean;
 }
 
@@ -103,8 +104,8 @@ export const MerchantPortalService = {
     const res = await api.get(`/merchants/${merchantId}/members`);
     return res.data?.data ?? res.data ?? [];
   },
-  addMember: async (merchantId: number, userId: number, role: MerchantMember['role']) => {
-    const res = await api.post(`/merchants/${merchantId}/members`, { userId, role });
+  addMember: async (merchantId: number, userId: number, role: MerchantMember['role'], menuKeys?: string) => {
+    const res = await api.post(`/merchants/${merchantId}/members`, { userId, role, menuKeys });
     return res.data?.data ?? res.data;
   },
   removeMember: async (merchantId: number, targetUserId: number) => {

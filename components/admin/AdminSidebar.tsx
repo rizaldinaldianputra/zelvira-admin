@@ -59,6 +59,32 @@ export const NAV_GROUPS = [
         icon: LayoutDashboard,
         menuKey: "dashboard",
       },
+      {
+        name: "Merchants (Approval)",
+        href: "/admin/merchants",
+        icon: Store,
+        menuKey: "merchants",
+        roleRequired: "ADMIN",
+      },
+      {
+        name: "Merchant Finance",
+        href: "/admin/merchant-finance",
+        icon: Receipt,
+        menuKey: "merchant_finance",
+      },
+      {
+        name: "Merchant Team",
+        href: "/admin/merchant-team",
+        icon: Users,
+        menuKey: "merchant_team",
+      },
+      {
+        name: "AI Training",
+        href: "/admin/ai-training",
+        icon: MessageCircle,
+        menuKey: "ai_training",
+        roleRequired: "ADMIN",
+      },
     ],
   },
 
