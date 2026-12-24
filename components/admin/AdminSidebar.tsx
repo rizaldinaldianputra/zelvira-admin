@@ -78,13 +78,6 @@ export const NAV_GROUPS = [
         icon: Users,
         menuKey: "merchant_team",
       },
-      {
-        name: "AI Training",
-        href: "/admin/ai-training",
-        icon: MessageCircle,
-        menuKey: "ai_training",
-        roleRequired: "ADMIN",
-      },
     ],
   },
 
@@ -372,6 +365,18 @@ export const NAV_GROUPS = [
     ],
   },
 
+  {
+    title: "Artificial Intelligence (AI)",
+    items: [
+      {
+        name: "AI Training",
+        href: "/admin/ai-training",
+        icon: MessageCircle,
+        menuKey: "ai_training",
+        roleRequired: "ADMIN",
+      },
+    ],
+  },
   {
     title: "Analytics & Settings",
     items: [
