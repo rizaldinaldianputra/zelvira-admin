@@ -1,55 +1,85 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import {
-  LayoutDashboard,
-  ShoppingCart,
-  Users,
-  Package,
-  Settings,
-  ChevronLeft,
-  Shield,
-  ShieldCheck,
-  PlusSquare,
-  Zap,
-  LayoutTemplate,
-  Star,
-  Award,
-  Bell,
-  BarChart3,
-  MessageCircle,
-  Monitor,
-  Smartphone,
-  Tag,
-  Gift,
-  LayoutGrid,
-  ShoppingBag,
-  Store,
-  MapPin,
-  ClipboardCheck,
-  BookOpen,
-  Boxes,
-  CircleHelp,
-  Search,
-  TrendingUp,
-  Loader2,
-  PackageCheck,
-  FileCheck,
-  Sliders,
-  Building2,
-  Calendar,
-  Share2,
-  Calculator,
-  Receipt,
-} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import {
+  Award,
+  BarChart3,
+  BookOpen,
+  Boxes,
+  Building2,
+  Calculator,
+  ChevronDown,
+  ChevronRight,
+  CircleHelp,
+  ClipboardCheck,
+  FileCheck,
+  Gift,
+  LayoutDashboard,
+  Loader2,
+  MessageCircle,
+  Monitor,
+  Package,
+  PackageCheck,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PlusSquare,
+  Receipt,
+  Search,
+  ShieldCheck,
+  ShoppingBag,
+  ShoppingCart,
+  Sliders,
+  Smartphone,
+  Star,
+  Store,
+  Tag,
+  TrendingUp,
+  Users,
+  X,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
+
 import { cn } from "@/lib/utils";
-import { AnimatePresence, motion } from "framer-motion";
 import { authService } from "@/services/auth.service";
 
-export const NAV_GROUPS = [
+type NavItem = {
+  name: string;
+  href: string;
+  icon: LucideIcon;
+  menuKey: string;
+  roleRequired?: string;
+  restrictedTo?: string[];
+};
+
+type NavGroup = {
+  title: string;
+  items: NavItem[];
+};
+
+type AdminSidebarProps = {
+  isOpen: boolean;
+  setIsOpen: (value: boolean) => void;
+  isCollapsed: boolean;
+  setIsCollapsed: (value: boolean) => void;
+};
+
+type SidebarUser = {
+  roles?: string[];
+  role?: string;
+  taskGroup?: string;
+  systemRole?: {
+    name?: string;
+    permissions?: Array<{
+      menuKey: string;
+      canView?: boolean;
+    }>;
+  };
+};
+
+export const NAV_GROUPS: NavGroup[] = [
   {
     title: "Overview",
     items: [
@@ -402,267 +432,344 @@ export const NAV_GROUPS = [
   },
 ];
 
-export default function AdminSidebar({
-  isOpen,
-  setIsOpen,
-  isCollapsed,
-  setIsCollapsed,
-}: {
-  isOpen: boolean;
-  setIsOpen: (v: boolean) => void;
-  isCollapsed: boolean;
-  setIsCollapsed: (v: boolean) => void;
-}) {
-  const pathname = usePathname();
-  const [user, setUser] = useState<any>(null);
-  const [pendingHref, setPendingHref] = useState<string | null>(null);
+const MERCHANT_ALLOWED_KEYS = new Set([
+  "dashboard",
+  "orders",
+  "products",
+  "purchase_orders",
+  "goods_receipts",
+  "stock_transactions",
+  "suppliers",
+  "merchant_finance",
+  "merchant_team",
+  "profile",
+]);
 
-  useEffect(() => {
-    const userData = authService.getUser();
-    setUser(userData);
+const ALL_NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.items);
 
-    const handleAuthChange = () => {
-      setUser(authService.getUser());
-    };
-    window.addEventListener("auth-change", handleAuthChange);
-    return () => window.removeEventListener("auth-change", handleAuthChange);
-  }, []);
+function canViewItem(item: NavItem, user: SidebarUser | null): boolean {
+  const roles = user?.roles ?? [];
+  const taskGroup = user?.taskGroup ?? "";
 
-  // Clear pending spinner when pathname updates
-  useEffect(() => {
-    setPendingHref(null);
-  }, [pathname]);
-
-  const userRoles = user?.roles || [];
-  const userTaskGroup = user?.taskGroup || "";
   const isAdmin =
-    userRoles.includes("ROLE_ADMIN") ||
-    userRoles.includes("ADMIN") ||
+    roles.includes("ROLE_ADMIN") ||
+    roles.includes("ADMIN") ||
     user?.role === "ADMIN" ||
     user?.role === "ROLE_ADMIN" ||
     user?.systemRole?.name === "ADMIN";
 
   const isMerchant = user?.role === "MERCHANT" || user?.systemRole?.name === "MERCHANT";
-  const MERCHANT_ALLOWED_KEYS = new Set([
-    "dashboard",
-    "orders",
-    "products",
-    "purchase_orders",
-    "goods_receipts",
-    "stock_transactions",
-    "suppliers",
-    "merchant_finance",
-    "merchant_team",
-    "profile",
-  ]);
 
-  const isItemVisible = (item: any) => {
-    // 1. Super admin role gets unrestricted access
-    if (isAdmin) return true;
-    if (isMerchant) return MERCHANT_ALLOWED_KEYS.has(item.menuKey);
+  // Preserve the existing role and dynamic-permission precedence.
+  if (isAdmin) return true;
+  if (isMerchant) return MERCHANT_ALLOWED_KEYS.has(item.menuKey);
 
-    // 2. Dynamic RBAC based on assigned SystemRole permissions
-    if (user?.systemRole?.permissions && user.systemRole.permissions.length > 0) {
-      if (user.systemRole.name === "ADMIN") return true;
+  const permission = user?.systemRole?.permissions?.find((entry) => entry.menuKey === item.menuKey);
 
-      const perm = user.systemRole.permissions.find((p: any) => p.menuKey === item.menuKey);
-      if (perm) {
-        return !!perm.canView;
-      }
+  if (permission) return !!permission.canView;
+
+  if (item.roleRequired) {
+    const required = item.roleRequired;
+    const requiredClean = required.replace("ROLE_", "");
+
+    if (!roles.includes(required) && !roles.includes(requiredClean)) {
+      return false;
     }
+  }
 
-    // 3. Standard role fallback
-    if (item.roleRequired) {
-      const required = item.roleRequired;
-      const requiredClean = required.replace("ROLE_", "");
-      if (!userRoles.includes(required) && !userRoles.includes(requiredClean)) {
-        return false;
-      }
+  if (item.restrictedTo && !item.restrictedTo.includes(taskGroup)) {
+    return false;
+  }
+
+  return true;
+}
+
+function getActiveHref(pathname: string): string | undefined {
+  return ALL_NAV_ITEMS.reduce<string | undefined>((best, item) => {
+    const matches =
+      pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href + "/"));
+
+    return matches && (!best || item.href.length > best.length) ? item.href : best;
+  }, undefined);
+}
+
+export default function AdminSidebar({
+  isOpen,
+  setIsOpen,
+  isCollapsed,
+  setIsCollapsed,
+}: AdminSidebarProps) {
+  const pathname = usePathname() ?? "";
+  const [user, setUser] = useState<SidebarUser | null>(null);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({ Overview: true });
+
+  // Keep the sidebar synchronized with the existing authentication service.
+  useEffect(() => {
+    const syncUser = () => {
+      setUser(authService.getUser() as SidebarUser | null);
+    };
+
+    syncUser();
+    window.addEventListener("auth-change", syncUser);
+
+    return () => window.removeEventListener("auth-change", syncUser);
+  }, []);
+
+  const visibleGroups = useMemo(
+    () =>
+      NAV_GROUPS.map((group) => ({
+        ...group,
+        items: group.items.filter((item) => canViewItem(item, user)),
+      })).filter((group) => group.items.length > 0),
+    [user],
+  );
+
+  const activeHref = getActiveHref(pathname);
+
+  const activeGroup = visibleGroups.find((group) =>
+    group.items.some((item) => item.href === activeHref),
+  )?.title;
+
+  // Automatically reveal the current page's group on navigation.
+  useEffect(() => {
+    setPendingHref(null);
+
+    if (activeGroup) {
+      setExpandedGroups((previous) =>
+        previous[activeGroup] ? previous : { ...previous, [activeGroup]: true },
+      );
     }
-    if (item.restrictedTo) {
-      if (isAdmin) return true;
-      if (!item.restrictedTo.includes(userTaskGroup)) return false;
-    }
-    return true;
-  };
+  }, [pathname, activeGroup]);
 
-  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
-    Overview: true,
-    "Sales & Products": true,
-    "Ecommerce Configuration": true,
-    "Procurement & Supply": true,
-    "Users & Customers": true,
-    "Marketing & Promo": true,
-    "Content Management": true,
-    "Analytics & Settings": true,
-  });
-
-  const toggleGroup = (title: string) => {
-    setExpandedGroups((prev) => ({
-      ...prev,
-      [title]: !prev[title],
+  function toggleGroup(title: string) {
+    setExpandedGroups((previous) => ({
+      ...previous,
+      [title]: !previous[title],
     }));
-  };
+  }
 
   return (
     <>
-      {/* Mobile Overlay */}
-      <div
+      {/* Mobile backdrop */}
+      <button
+        type="button"
+        aria-label="Close sidebar"
+        aria-hidden={!isOpen}
+        tabIndex={isOpen ? 0 : -1}
         onClick={() => setIsOpen(false)}
-        className={`fixed inset-0 z-40 bg-black/30 backdrop-blur-xs lg:hidden transition-opacity duration-200 ${
-          isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-        }`}
+        className={cn(
+          "fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-[2px]",
+          "transition-opacity duration-200 lg:hidden",
+          isOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
+        )}
       />
 
-      {/* Sidebar Content */}
       <aside
+        aria-label="Admin sidebar"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 border-r border-slate-200 bg-white/95 backdrop-blur-xl sidebar-transition lg:static dark:border-white/5 dark:bg-slate-900/95 min-h-screen h-full flex flex-col shrink-0",
+          "fixed inset-y-0 left-0 z-50 flex h-dvh w-[270px] shrink-0 flex-col",
+          "border-r border-slate-200/80 bg-white text-slate-700",
+          "dark:border-white/10 dark:bg-slate-950 dark:text-slate-300",
+          "transition-[width,transform] duration-200 ease-out",
+          "lg:sticky lg:top-0 lg:translate-x-0",
           isOpen ? "translate-x-0" : "-translate-x-full",
-          isCollapsed ? "lg:w-20" : "lg:w-72 lg:translate-x-0",
-          !isOpen && "lg:translate-x-0",
+          isCollapsed ? "lg:w-[68px]" : "lg:w-[252px]",
         )}
       >
-        <div
+        {/* Logo and mobile close */}
+        <header
           className={cn(
-            "flex items-center justify-between border-b border-slate-100 dark:border-white/10 shrink-0 transition-all duration-300",
-            isCollapsed ? "h-16 px-2 py-2" : "h-16 px-4 py-2 w-full",
+            "flex h-16 shrink-0 items-center justify-between gap-2",
+            "border-b border-slate-100 px-4 dark:border-white/10",
+            isCollapsed && "lg:justify-center lg:px-2",
           )}
         >
           <Link
             href="/admin"
-            className="w-full flex items-center justify-center group overflow-hidden"
-          >
-            {!isCollapsed ? (
-              <div className="flex items-center justify-center py-1">
-                <img
-                  src="/logo.png"
-                  alt="Zelixa Logo"
-                  className="h-10 w-auto max-w-[175px] object-contain transition-transform duration-300 group-hover:scale-105"
-                />
-              </div>
-            ) : (
-              <img
-                src="/logo.png"
-                alt="Zelixa Logo"
-                className="w-9 h-9 object-contain transition-transform duration-300 group-hover:scale-110"
-              />
-            )}
-          </Link>
-          <Button
-            variant="ghost"
-            size="icon"
+            aria-label="Zelixa dashboard"
             onClick={() => setIsOpen(false)}
-            className="lg:hidden text-slate-500 shrink-0 ml-1 h-8 w-8"
+            className="flex min-w-0 flex-1 items-center"
           >
-            <ChevronLeft className="h-5 w-5" />
-          </Button>
-        </div>
+            <img
+              src="/logo.png"
+              alt="Zelixa Logo"
+              className={cn(
+                "h-9 w-auto max-w-[160px] object-contain",
+                isCollapsed && "lg:mx-auto lg:h-9 lg:w-9",
+              )}
+            />
+          </Link>
 
-        <nav className="p-3.5 space-y-3 flex-1 max-lg:h-[calc(100vh-4rem)] max-lg:overflow-y-auto lg:h-auto lg:overflow-visible scrollbar-thin">
-          {NAV_GROUPS.map((group) => {
-            const visibleItems = group.items.filter(isItemVisible);
-            if (visibleItems.length === 0) return null;
+          <button
+            type="button"
+            aria-label="Close sidebar"
+            onClick={() => setIsOpen(false)}
+            className={cn(
+              "grid h-8 w-8 shrink-0 place-items-center rounded-lg",
+              "text-slate-500 transition-colors hover:bg-slate-100",
+              "hover:text-slate-900 dark:hover:bg-white/10 dark:hover:text-white",
+              "lg:hidden",
+            )}
+          >
+            <X size={18} />
+          </button>
+        </header>
 
+        {/* Scrollable navigation */}
+        <nav
+          aria-label="Admin navigation"
+          className={cn(
+            "min-h-0 flex-1 overflow-y-auto overscroll-contain py-3",
+            "px-2.5 [scrollbar-width:thin]",
+            isCollapsed && "lg:px-2",
+          )}
+        >
+          {visibleGroups.map((group, groupIndex) => {
             const isExpanded = expandedGroups[group.title] ?? false;
+            const containsActive = group.items.some((item) => item.href === activeHref);
+            const groupId = `sidebar-group-${groupIndex}`;
 
             return (
-              <div key={group.title} className="space-y-1">
-                {!isCollapsed && (
-                  <button
-                    onClick={() => toggleGroup(group.title)}
-                    className="w-full flex items-center justify-between px-3 py-1.5 text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider hover:text-pink-600 dark:hover:text-pink-400 transition-colors group cursor-pointer"
-                  >
-                    <span>{group.title}</span>
-                    <ChevronLeft
-                      size={12}
-                      className={cn(
-                        "transition-transform duration-200 text-slate-400",
-                        isExpanded ? "-rotate-90" : "rotate-0",
-                      )}
-                    />
-                  </button>
+              <section
+                key={group.title}
+                className={cn(
+                  groupIndex > 0 && "mt-3",
+                  isCollapsed &&
+                    groupIndex > 0 &&
+                    "lg:mt-2 lg:border-t lg:border-slate-100 lg:pt-2 lg:dark:border-white/10",
                 )}
+              >
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  aria-controls={groupId}
+                  onClick={() => toggleGroup(group.title)}
+                  className={cn(
+                    "mb-1 flex min-h-8 w-full items-center justify-between gap-2",
+                    "rounded-md px-2 py-1 text-left text-[11px] font-semibold",
+                    "tracking-wide text-slate-500 transition-colors",
+                    "hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100",
+                    containsActive && "text-pink-600 dark:text-pink-400",
+                    isCollapsed && "lg:hidden",
+                  )}
+                >
+                  <span className="truncate">{group.title}</span>
 
-                {(isExpanded || isCollapsed) && (
-                  <div className="space-y-0.5">
-                    {visibleItems.map((item) => {
-                      // Check if another navigation item has a more specific prefix matching the current route
-                      const hasMoreSpecificMatch = NAV_GROUPS.some((g) =>
-                        g.items.some(
-                          (other) =>
-                            other.href !== item.href &&
-                            other.href.length > item.href.length &&
-                            (pathname === other.href || pathname.startsWith(other.href + "/")),
-                        ),
-                      );
+                  <ChevronDown
+                    size={13}
+                    className={cn(
+                      "shrink-0 transition-transform duration-200",
+                      !isExpanded && "-rotate-90",
+                    )}
+                  />
+                </button>
 
-                      const isActive =
-                        pathname === item.href ||
-                        (pathname.startsWith(item.href + "/") &&
-                          item.href !== "/admin" &&
-                          !hasMoreSpecificMatch);
+                <div
+                  id={groupId}
+                  className={cn("space-y-0.5", !isExpanded && "hidden", isCollapsed && "lg:block")}
+                >
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = activeHref === item.href;
+                    const isPending = pendingHref === item.href;
 
-                      const isPending = pendingHref === item.href;
+                    return (
+                      <Link
+                        key={item.menuKey}
+                        href={item.href}
+                        prefetch
+                        title={item.name}
+                        aria-current={isActive ? "page" : undefined}
+                        onClick={(event) => {
+                          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                            return;
+                          }
 
-                      return (
-                        <Link
-                          key={item.name}
-                          href={item.href}
-                          prefetch={true}
-                          onClick={() => {
-                            if (pathname !== item.href) {
-                              setPendingHref(item.href);
-                            }
-                            if (typeof window !== "undefined" && window.innerWidth < 1024) {
-                              setIsOpen(false);
-                            }
-                          }}
-                          className={cn(
-                            "group flex items-center gap-3 px-3 py-2 rounded-xl transition-all duration-150 relative",
-                            isActive
-                              ? "bg-pink-600 text-white shadow-sm shadow-pink-600/30"
-                              : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white",
-                          )}
-                        >
-                          <item.icon
+                          if (pathname !== item.href) {
+                            setPendingHref(item.href);
+                          }
+
+                          if (window.innerWidth < 1024) {
+                            setIsOpen(false);
+                          }
+                        }}
+                        className={cn(
+                          "group relative flex min-h-10 items-center gap-2.5",
+                          "rounded-lg px-2.5 py-2 text-[13px] transition-colors",
+                          "outline-none focus-visible:ring-2 focus-visible:ring-pink-500/50",
+                          isActive
+                            ? "bg-pink-50 font-semibold text-pink-700 dark:bg-pink-500/15 dark:text-pink-300"
+                            : "font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white",
+                          isCollapsed && "lg:h-10 lg:justify-center lg:px-0",
+                        )}
+                      >
+                        {isActive && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute left-0 h-5 w-[3px] rounded-r-full bg-pink-500"
+                          />
+                        )}
+
+                        {isPending ? (
+                          <Loader2 size={18} className="shrink-0 animate-spin text-pink-500" />
+                        ) : (
+                          <Icon
                             size={18}
+                            strokeWidth={isActive ? 2.1 : 1.8}
                             className={cn(
-                              "transition-transform shrink-0",
+                              "shrink-0 transition-colors",
                               isActive
-                                ? "text-white"
-                                : "text-slate-400 dark:text-slate-400 group-hover:text-pink-600 dark:group-hover:text-pink-400",
+                                ? "text-pink-600 dark:text-pink-300"
+                                : "text-slate-500 group-hover:text-slate-900 dark:text-slate-400 dark:group-hover:text-slate-100",
                             )}
                           />
+                        )}
 
-                          {!isCollapsed && (
-                            <div className="flex items-center justify-between flex-1 min-w-0">
-                              <span
-                                className={cn(
-                                  "text-sm truncate",
-                                  isActive ? "font-semibold text-white" : "font-medium",
-                                )}
-                              >
-                                {item.name}
-                              </span>
+                        <span className={cn("min-w-0 flex-1 truncate", isCollapsed && "lg:hidden")}>
+                          {item.name}
+                        </span>
 
-                              {isPending && (
-                                <Loader2
-                                  size={13}
-                                  className="animate-spin text-pink-400 shrink-0 ml-2"
-                                />
-                              )}
-                            </div>
-                          )}
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+                        {isActive && (
+                          <ChevronRight
+                            size={13}
+                            className={cn("shrink-0 text-pink-500/80", isCollapsed && "lg:hidden")}
+                          />
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </section>
             );
           })}
         </nav>
+
+        {/* Desktop collapse control */}
+        <footer className="hidden shrink-0 border-t border-slate-100 p-2.5 dark:border-white/10 lg:block">
+          <button
+            type="button"
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className={cn(
+              "flex h-10 w-full items-center gap-2.5 rounded-lg px-2.5",
+              "text-[13px] font-medium text-slate-500 transition-colors",
+              "hover:bg-slate-100 hover:text-slate-900",
+              "dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white",
+              isCollapsed && "justify-center px-0",
+            )}
+          >
+            {isCollapsed ? (
+              <PanelLeftOpen size={18} strokeWidth={1.8} />
+            ) : (
+              <>
+                <PanelLeftClose size={18} strokeWidth={1.8} />
+                <span>Collapse sidebar</span>
+              </>
+            )}
+          </button>
+        </footer>
       </aside>
     </>
   );
