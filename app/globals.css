@@ -168,47 +168,62 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Responsive Table -> Card List on Mobile */
 @media (max-width: 767px) {
+  .admin-main table,
+  .responsive-card-table {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  .admin-main table thead,
   .responsive-card-table thead {
-    display: none;
+    display: none !important;
   }
 
+  .admin-main table tbody,
   .responsive-card-table tbody {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.75rem !important;
+    width: 100% !important;
   }
 
+  .admin-main table tbody tr,
   .responsive-card-table tbody tr {
-    display: flex;
-    flex-direction: column;
-    border-radius: 0.75rem;
-    border: 1px solid rgba(148, 163, 184, 0.25);
-    background-color: rgba(255, 255, 255, 0.7);
-    padding: 0.75rem 1rem;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    border-radius: 0.75rem !important;
+    border: 1px solid rgba(148, 163, 184, 0.25) !important;
+    background-color: rgba(255, 255, 255, 0.85) !important;
+    padding: 0.75rem 1rem !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
   }
 
+  .dark .admin-main table tbody tr,
   .dark .responsive-card-table tbody tr {
-    background-color: rgba(15, 23, 42, 0.6);
-    border-color: rgba(255, 255, 255, 0.1);
+    background-color: rgba(15, 23, 42, 0.75) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
   }
 
+  .admin-main table tbody td,
   .responsive-card-table tbody td {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.375rem 0;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-    width: 100%;
-    text-align: right;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.5rem !important;
+    padding: 0.375rem 0 !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12) !important;
+    width: 100% !important;
+    text-align: right !important;
   }
 
+  .admin-main table tbody td:last-child,
   .responsive-card-table tbody td:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
+    border-bottom: none !important;
+    padding-bottom: 0 !important;
   }
 
+  .admin-main table tbody td::before,
   .responsive-card-table tbody td::before {
     content: attr(data-label);
     font-weight: 600;
