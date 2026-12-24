@@ -1,4 +1,4 @@
-import api from '@/lib/api';
+import { apiClient as api } from '@/services/api.client';
 
 export interface Merchant {
   id: number;

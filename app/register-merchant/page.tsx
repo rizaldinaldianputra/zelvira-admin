@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import api from '@/lib/api';
+import { apiClient as api } from '@/services/api.client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Store, CheckCircle2, ArrowRight } from 'lucide-react';
