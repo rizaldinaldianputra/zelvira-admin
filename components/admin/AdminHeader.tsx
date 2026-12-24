@@ -18,8 +18,15 @@ import { OrderWorkflowService } from '@/services/order-workflow.service';
 import { NotificationService } from '@/services/notification.service';
 import { useRouter } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { ClipboardList } from 'lucide-react';
+import { NAV_GROUPS } from '@/components/admin/AdminSidebar';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 export default function AdminHeader({
   onMenuClick,
@@ -34,6 +41,17 @@ export default function AdminHeader({
 
   const [taskCount, setTaskCount] = useState(0);
   const [notificationCount, setNotificationCount] = useState(0);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [menuQuery, setMenuQuery] = useState('');
+
+  const filteredMenus = useMemo(() => {
+    const q = menuQuery.trim().toLowerCase();
+    return NAV_GROUPS.flatMap((group) =>
+      group.items
+        .filter((item) => !q || item.name.toLowerCase().includes(q) || group.title.toLowerCase().includes(q))
+        .map((item) => ({ ...item, group: group.title }))
+    );
+  }, [menuQuery]);
 
   const fetchDataCounts = async () => {
     try {
@@ -75,6 +93,62 @@ export default function AdminHeader({
         >
           <PanelLeft className={cn("h-5 w-5 transition-transform duration-300", isCollapsed && "rotate-180")} />
         </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setIsSearchOpen(true)}
+          title="Cari Menu"
+          className="text-slate-700 dark:text-slate-200 hover:bg-pink-50 dark:hover:bg-pink-900/20 rounded-xl"
+        >
+          <Search className="h-5 w-5" />
+        </Button>
+
+        <Dialog open={isSearchOpen} onOpenChange={(open) => { setIsSearchOpen(open); if (!open) setMenuQuery(''); }}>
+          <DialogContent className="sm:max-w-md p-0 overflow-hidden">
+            <DialogHeader className="px-4 pt-4 pb-2">
+              <DialogTitle className="text-sm font-medium">Cari Menu Admin</DialogTitle>
+            </DialogHeader>
+            <div className="px-4 pb-2">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Input
+                  autoFocus
+                  placeholder="Ketik nama menu..."
+                  value={menuQuery}
+                  onChange={(e) => setMenuQuery(e.target.value)}
+                  className="pl-9"
+                />
+              </div>
+            </div>
+            <div className="max-h-72 overflow-y-auto px-2 pb-3 space-y-1">
+              {filteredMenus.length === 0 ? (
+                <p className="text-center text-sm text-slate-500 py-6">Menu tidak ditemukan</p>
+              ) : (
+                filteredMenus.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.href}
+                      type="button"
+                      onClick={() => {
+                        setIsSearchOpen(false);
+                        setMenuQuery('');
+                        router.push(item.href);
+                      }}
+                      className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-left text-sm hover:bg-pink-50 dark:hover:bg-pink-900/20 transition-colors"
+                    >
+                      <span className="flex items-center gap-2.5 font-medium text-slate-700 dark:text-slate-200">
+                        <Icon className="h-4 w-4 text-pink-500" />
+                        {item.name}
+                      </span>
+                      <span className="text-xs text-slate-400">{item.group}</span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
 
       </div>
 

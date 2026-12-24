@@ -49,7 +49,7 @@ import { cn } from '@/lib/utils';
 import { AnimatePresence, motion } from 'framer-motion';
 import { authService } from '@/services/auth.service';
 
-const NAV_GROUPS = [
+export const NAV_GROUPS = [
   {
     title: 'Overview',
     items: [
