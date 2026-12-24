@@ -411,9 +411,24 @@ export default function AdminSidebar({
     user?.role === "ROLE_ADMIN" ||
     user?.systemRole?.name === "ADMIN";
 
+  const isMerchant = user?.role === "MERCHANT" || user?.systemRole?.name === "MERCHANT";
+  const MERCHANT_ALLOWED_KEYS = new Set([
+    "dashboard",
+    "orders",
+    "products",
+    "purchase_orders",
+    "goods_receipts",
+    "stock_transactions",
+    "suppliers",
+    "merchant_finance",
+    "merchant_team",
+    "profile",
+  ]);
+
   const isItemVisible = (item: any) => {
     // 1. Super admin role gets unrestricted access
     if (isAdmin) return true;
+    if (isMerchant) return MERCHANT_ALLOWED_KEYS.has(item.menuKey);
 
     // 2. Dynamic RBAC based on assigned SystemRole permissions
     if (user?.systemRole?.permissions && user.systemRole.permissions.length > 0) {

@@ -60,3 +60,54 @@ export const MerchantService = {
     return res.data?.data ?? res.data;
   },
 };
+
+export interface MerchantWallet {
+  id: number;
+  merchantId: number;
+  availableBalance: number;
+  pendingBalance: number;
+  totalEarned: number;
+  totalWithdrawn: number;
+}
+
+export interface MerchantMember {
+  id: number;
+  merchantId: number;
+  userId: number;
+  role: 'OWNER' | 'MANAGER' | 'STAFF_INVENTORY' | 'STAFF_ORDER' | 'STAFF_FINANCE';
+  isActive: boolean;
+}
+
+export const MerchantPortalService = {
+  getMyMerchants: async (): Promise<Merchant[]> => {
+    const res = await api.get('/merchants/my');
+    return res.data?.data ?? res.data ?? [];
+  },
+  getWallet: async (merchantId: number): Promise<MerchantWallet> => {
+    const res = await api.get(`/merchants/${merchantId}/wallet`);
+    return res.data?.data ?? res.data;
+  },
+  getLedgers: async (merchantId: number, page = 0, size = 20) => {
+    const res = await api.get(`/merchants/${merchantId}/ledgers`, { params: { page, size } });
+    return res.data?.data ?? res.data;
+  },
+  getWithdraws: async (merchantId: number, page = 0, size = 20) => {
+    const res = await api.get(`/merchants/${merchantId}/withdraws`, { params: { page, size } });
+    return res.data?.data ?? res.data;
+  },
+  requestWithdraw: async (merchantId: number, amount: number, idempotencyKey: string) => {
+    const res = await api.post(`/merchants/${merchantId}/withdraw`, { amount, idempotencyKey });
+    return res.data?.data ?? res.data;
+  },
+  getMembers: async (merchantId: number): Promise<MerchantMember[]> => {
+    const res = await api.get(`/merchants/${merchantId}/members`);
+    return res.data?.data ?? res.data ?? [];
+  },
+  addMember: async (merchantId: number, userId: number, role: MerchantMember['role']) => {
+    const res = await api.post(`/merchants/${merchantId}/members`, { userId, role });
+    return res.data?.data ?? res.data;
+  },
+  removeMember: async (merchantId: number, targetUserId: number) => {
+    await api.delete(`/merchants/${merchantId}/members/${targetUserId}`);
+  },
+};
