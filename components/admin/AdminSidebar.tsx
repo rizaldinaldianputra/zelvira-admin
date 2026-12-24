@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 import {
   LayoutDashboard,
   ShoppingCart,
@@ -41,335 +41,332 @@ import {
   Share2,
   Calculator,
   Receipt,
-} from 'lucide-react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import { AnimatePresence, motion } from 'framer-motion';
-import { authService } from '@/services/auth.service';
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { AnimatePresence, motion } from "framer-motion";
+import { authService } from "@/services/auth.service";
 
 export const NAV_GROUPS = [
   {
-    title: 'Overview',
+    title: "Overview",
     items: [
       {
-        name: 'Dashboard',
-        href: '/admin',
+        name: "Dashboard",
+        href: "/admin",
         icon: LayoutDashboard,
-        menuKey: 'dashboard',
+        menuKey: "dashboard",
       },
     ],
   },
 
   {
-    title: 'Approve Tasks',
+    title: "Approve Tasks",
     items: [
       {
-        name: 'Order Tasks',
-        href: '/admin/orders/tasks',
+        name: "Order Tasks",
+        href: "/admin/orders/tasks",
         icon: ClipboardCheck,
-        menuKey: 'order_tasks',
+        menuKey: "order_tasks",
       },
       {
-        name: 'Purchase Tasks',
-        href: '/admin/purchases/tasks',
+        name: "Purchase Tasks",
+        href: "/admin/purchases/tasks",
         icon: FileCheck,
-        menuKey: 'purchase_tasks',
+        menuKey: "purchase_tasks",
       },
       {
-        name: 'Good Received Tasks',
-        href: '/admin/receipts/tasks',
+        name: "Good Received Tasks",
+        href: "/admin/receipts/tasks",
         icon: PackageCheck,
-        menuKey: 'receipt_tasks',
+        menuKey: "receipt_tasks",
       },
     ],
   },
 
   {
-    title: 'Sales & Products',
+    title: "Sales & Products",
     items: [
       {
-        name: 'All Orders',
-        href: '/admin/orders',
+        name: "All Orders",
+        href: "/admin/orders",
         icon: ShoppingCart,
-        menuKey: 'orders',
+        menuKey: "orders",
       },
       {
-        name: 'All Products',
-        href: '/admin/products',
+        name: "All Products",
+        href: "/admin/products",
         icon: Package,
-        menuKey: 'products',
+        menuKey: "products",
       },
       {
-        name: 'Digital Products',
-        href: '/admin/products/digital',
+        name: "Digital Products",
+        href: "/admin/products/digital",
         icon: Zap,
-        menuKey: 'digital_products',
+        menuKey: "digital_products",
       },
       {
-        name: 'Categories',
-        href: '/admin/categories',
+        name: "Categories",
+        href: "/admin/categories",
         icon: Tag,
-        menuKey: 'categories',
+        menuKey: "categories",
       },
       {
-        name: 'Brands',
-        href: '/admin/brands',
+        name: "Brands",
+        href: "/admin/brands",
         icon: Award,
-        menuKey: 'brands',
+        menuKey: "brands",
       },
       {
-        name: 'Inventory & Stock',
-        href: '/admin/stock',
+        name: "Inventory & Stock",
+        href: "/admin/stock",
         icon: Boxes,
-        menuKey: 'stock',
+        menuKey: "stock",
       },
       {
-        name: 'Product Reviews',
-        href: '/admin/reviews',
+        name: "Product Reviews",
+        href: "/admin/reviews",
         icon: Star,
-        menuKey: 'reviews',
+        menuKey: "reviews",
       },
     ],
   },
 
   {
-    title: 'Manajemen Harga & HPP',
+    title: "Manajemen Harga & HPP",
     items: [
       {
-        name: 'Master Biaya',
-        href: '/admin/pricing/costs',
+        name: "Master Biaya",
+        href: "/admin/pricing/costs",
         icon: Receipt,
-        menuKey: 'pricing_costs',
+        menuKey: "pricing_costs",
       },
       {
-        name: 'Kalkulasi Harga',
-        href: '/admin/pricing/calculator',
+        name: "Kalkulasi Harga",
+        href: "/admin/pricing/calculator",
         icon: Calculator,
-        menuKey: 'pricing_calculator',
+        menuKey: "pricing_calculator",
       },
       {
-        name: 'Analisis Keuntungan',
-        href: '/admin/pricing/analytics',
+        name: "Analisis Keuntungan",
+        href: "/admin/pricing/analytics",
         icon: TrendingUp,
-        menuKey: 'pricing_analytics',
+        menuKey: "pricing_analytics",
       },
       {
-        name: 'Pengaturan Harga',
-        href: '/admin/pricing/settings',
+        name: "Pengaturan Harga",
+        href: "/admin/pricing/settings",
         icon: Sliders,
-        menuKey: 'pricing_settings',
+        menuKey: "pricing_settings",
       },
     ],
   },
 
-
   {
-    title: 'Ecommerce & Toko Online',
+    title: "Ecommerce & Toko Online",
     items: [
       {
-        name: 'TikTok Shop',
-        href: '/admin/integrations/tiktok',
+        name: "TikTok Shop",
+        href: "/admin/integrations/tiktok",
         icon: Store,
-        menuKey: 'tiktok_shop',
+        menuKey: "tiktok_shop",
       },
       {
-        name: 'Shopee Integration',
-        href: '/admin/integrations/shopee',
+        name: "Shopee Integration",
+        href: "/admin/integrations/shopee",
         icon: ShoppingBag,
-        menuKey: 'shopee',
+        menuKey: "shopee",
       },
       {
-        name: 'Digiflazz PPOB',
-        href: '/admin/integrations/digiflazz',
+        name: "Digiflazz PPOB",
+        href: "/admin/integrations/digiflazz",
         icon: Smartphone,
-        menuKey: 'digiflazz',
+        menuKey: "digiflazz",
       },
-
     ],
   },
 
   {
-    title: 'Procurement & Supply',
+    title: "Procurement & Supply",
     items: [
       {
-        name: 'Suppliers',
-        href: '/admin/suppliers',
+        name: "Suppliers",
+        href: "/admin/suppliers",
         icon: Store,
-        menuKey: 'suppliers',
+        menuKey: "suppliers",
       },
       {
-        name: 'Purchase Orders',
-        href: '/admin/purchases',
+        name: "Purchase Orders",
+        href: "/admin/purchases",
         icon: ShoppingBag,
-        menuKey: 'purchases',
+        menuKey: "purchases",
       },
       {
-        name: 'Goods Receipts',
-        href: '/admin/receipts',
+        name: "Goods Receipts",
+        href: "/admin/receipts",
         icon: PackageCheck,
-        menuKey: 'receipts',
+        menuKey: "receipts",
       },
     ],
   },
 
   {
-    title: 'Pusat Chat & CS',
+    title: "Pusat Chat & CS",
     items: [
       {
-        name: 'Customer Chat',
-        href: '/admin/support',
+        name: "Customer Chat",
+        href: "/admin/support",
         icon: MessageCircle,
-        menuKey: 'support',
+        menuKey: "support",
       },
       {
-        name: 'TikTok Chat',
-        href: '/admin/chat/tiktok',
+        name: "TikTok Chat",
+        href: "/admin/chat/tiktok",
         icon: Store,
-        menuKey: 'tiktok_chat',
+        menuKey: "tiktok_chat",
       },
       {
-        name: 'Shopee Chat',
-        href: '/admin/chat/shopee',
+        name: "Shopee Chat",
+        href: "/admin/chat/shopee",
         icon: ShoppingBag,
-        menuKey: 'shopee_chat',
+        menuKey: "shopee_chat",
       },
     ],
   },
 
   {
-    title: 'Users & Customers',
+    title: "Users & Customers",
     items: [
       {
-        name: 'All Users',
-        href: '/admin/users',
+        name: "All Users",
+        href: "/admin/users",
         icon: Users,
-        menuKey: 'users',
-        roleRequired: 'ROLE_ADMIN',
+        menuKey: "users",
+        roleRequired: "ROLE_ADMIN",
       },
       {
-        name: 'Role & Access',
-        href: '/admin/roles',
+        name: "Role & Access",
+        href: "/admin/roles",
         icon: ShieldCheck,
-        menuKey: 'roles',
-        roleRequired: 'ROLE_ADMIN',
+        menuKey: "roles",
+        roleRequired: "ROLE_ADMIN",
       },
       {
-        name: 'Customers Only',
-        href: '/admin/customers',
+        name: "Customers Only",
+        href: "/admin/customers",
         icon: Users,
-        menuKey: 'customers',
+        menuKey: "customers",
       },
     ],
   },
 
   {
-    title: 'Content Management',
+    title: "Content Management",
     items: [
       {
-        name: 'Post & Schedule',
-        href: '/admin/social/posts',
+        name: "Post & Schedule",
+        href: "/admin/social/posts",
         icon: PlusSquare,
-        menuKey: 'social_post',
+        menuKey: "social_post",
       },
       {
-        name: 'Buat Status / Story',
-        href: '/admin/social/status',
+        name: "Buat Status / Story",
+        href: "/admin/social/status",
         icon: Zap,
-        menuKey: 'social_status',
+        menuKey: "social_status",
       },
       {
-        name: 'Komentar',
-        href: '/admin/social/comments',
+        name: "Komentar",
+        href: "/admin/social/comments",
         icon: MessageCircle,
-        menuKey: 'social_comments',
+        menuKey: "social_comments",
       },
       {
-        name: 'Feed & Status',
-        href: '/admin/social/feed',
+        name: "Feed & Status",
+        href: "/admin/social/feed",
         icon: BarChart3,
-        menuKey: 'social_feed',
+        menuKey: "social_feed",
       },
       {
-        name: 'Website Content',
-        href: '/admin/content/web',
+        name: "Website Content",
+        href: "/admin/content/web",
         icon: Monitor,
-        menuKey: 'content_web',
+        menuKey: "content_web",
       },
       {
-        name: 'Mobile App Content',
-        href: '/admin/content/mobile',
+        name: "Mobile App Content",
+        href: "/admin/content/mobile",
         icon: Smartphone,
-        menuKey: 'content_mobile',
+        menuKey: "content_mobile",
       },
       {
-        name: 'SEO Settings',
-        href: '/admin/content/seo',
+        name: "SEO Settings",
+        href: "/admin/content/seo",
         icon: Search,
-        menuKey: 'seo',
+        menuKey: "seo",
       },
     ],
   },
 
   {
-    title: 'Marketing & Promo',
+    title: "Marketing & Promo",
     items: [
       {
-        name: 'Vouchers & Discounts',
-        href: '/admin/vouchers',
+        name: "Vouchers & Discounts",
+        href: "/admin/vouchers",
         icon: Gift,
-        menuKey: 'vouchers',
+        menuKey: "vouchers",
       },
       {
-        name: 'News & Articles',
-        href: '/admin/news',
+        name: "News & Articles",
+        href: "/admin/news",
         icon: BookOpen,
-        menuKey: 'news',
+        menuKey: "news",
       },
       {
-        name: 'FAQ Management',
-        href: '/admin/support/faq',
+        name: "FAQ Management",
+        href: "/admin/support/faq",
         icon: CircleHelp,
-        menuKey: 'faq',
+        menuKey: "faq",
       },
       {
-        name: 'Help Center',
-        href: '/admin/support/help',
+        name: "Help Center",
+        href: "/admin/support/help",
         icon: BookOpen,
-        menuKey: 'help',
+        menuKey: "help",
       },
       {
-        name: 'Privacy Policy',
-        href: '/admin/support/privacy',
+        name: "Privacy Policy",
+        href: "/admin/support/privacy",
         icon: ShieldCheck,
-        menuKey: 'privacy',
+        menuKey: "privacy",
       },
     ],
   },
 
   {
-    title: 'Analytics & Settings',
+    title: "Analytics & Settings",
     items: [
       {
-        name: 'Integration',
-        href: '/admin/settings',
+        name: "Integration",
+        href: "/admin/settings",
         icon: Sliders,
-        menuKey: 'settings',
+        menuKey: "settings",
       },
       {
-        name: 'Organization Config',
-        href: '/admin/settings/organization',
+        name: "Organization Config",
+        href: "/admin/settings/organization",
         icon: Building2,
-        menuKey: 'organization',
+        menuKey: "organization",
       },
       {
-        name: 'Version Apps',
-        href: '/admin/settings/mobile',
+        name: "Version Apps",
+        href: "/admin/settings/mobile",
         icon: Smartphone,
-        menuKey: 'mobile_settings',
+        menuKey: "mobile_settings",
       },
-    
     ],
   },
 ];
@@ -378,7 +375,7 @@ export default function AdminSidebar({
   isOpen,
   setIsOpen,
   isCollapsed,
-  setIsCollapsed
+  setIsCollapsed,
 }: {
   isOpen: boolean;
   setIsOpen: (v: boolean) => void;
@@ -396,8 +393,8 @@ export default function AdminSidebar({
     const handleAuthChange = () => {
       setUser(authService.getUser());
     };
-    window.addEventListener('auth-change', handleAuthChange);
-    return () => window.removeEventListener('auth-change', handleAuthChange);
+    window.addEventListener("auth-change", handleAuthChange);
+    return () => window.removeEventListener("auth-change", handleAuthChange);
   }, []);
 
   // Clear pending spinner when pathname updates
@@ -406,12 +403,13 @@ export default function AdminSidebar({
   }, [pathname]);
 
   const userRoles = user?.roles || [];
-  const userTaskGroup = user?.taskGroup || '';
-  const isAdmin = userRoles.includes('ROLE_ADMIN') ||
-    userRoles.includes('ADMIN') ||
-    user?.role === 'ADMIN' ||
-    user?.role === 'ROLE_ADMIN' ||
-    user?.systemRole?.name === 'ADMIN';
+  const userTaskGroup = user?.taskGroup || "";
+  const isAdmin =
+    userRoles.includes("ROLE_ADMIN") ||
+    userRoles.includes("ADMIN") ||
+    user?.role === "ADMIN" ||
+    user?.role === "ROLE_ADMIN" ||
+    user?.systemRole?.name === "ADMIN";
 
   const isItemVisible = (item: any) => {
     // 1. Super admin role gets unrestricted access
@@ -419,7 +417,7 @@ export default function AdminSidebar({
 
     // 2. Dynamic RBAC based on assigned SystemRole permissions
     if (user?.systemRole?.permissions && user.systemRole.permissions.length > 0) {
-      if (user.systemRole.name === 'ADMIN') return true;
+      if (user.systemRole.name === "ADMIN") return true;
 
       const perm = user.systemRole.permissions.find((p: any) => p.menuKey === item.menuKey);
       if (perm) {
@@ -430,7 +428,7 @@ export default function AdminSidebar({
     // 3. Standard role fallback
     if (item.roleRequired) {
       const required = item.roleRequired;
-      const requiredClean = required.replace('ROLE_', '');
+      const requiredClean = required.replace("ROLE_", "");
       if (!userRoles.includes(required) && !userRoles.includes(requiredClean)) {
         return false;
       }
@@ -443,20 +441,20 @@ export default function AdminSidebar({
   };
 
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
-    'Overview': true,
-    'Sales & Products': true,
-    'Ecommerce Configuration': true,
-    'Procurement & Supply': true,
-    'Users & Customers': true,
-    'Marketing & Promo': true,
-    'Content Management': true,
-    'Analytics & Settings': true,
+    Overview: true,
+    "Sales & Products": true,
+    "Ecommerce Configuration": true,
+    "Procurement & Supply": true,
+    "Users & Customers": true,
+    "Marketing & Promo": true,
+    "Content Management": true,
+    "Analytics & Settings": true,
   });
 
   const toggleGroup = (title: string) => {
-    setExpandedGroups(prev => ({
+    setExpandedGroups((prev) => ({
       ...prev,
-      [title]: !prev[title]
+      [title]: !prev[title],
     }));
   };
 
@@ -465,8 +463,9 @@ export default function AdminSidebar({
       {/* Mobile Overlay */}
       <div
         onClick={() => setIsOpen(false)}
-        className={`fixed inset-0 z-40 bg-black/30 backdrop-blur-xs lg:hidden transition-opacity duration-200 ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-          }`}
+        className={`fixed inset-0 z-40 bg-black/30 backdrop-blur-xs lg:hidden transition-opacity duration-200 ${
+          isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        }`}
       />
 
       {/* Sidebar Content */}
@@ -475,16 +474,19 @@ export default function AdminSidebar({
           "fixed inset-y-0 left-0 z-50 border-r border-slate-200 bg-white/95 backdrop-blur-xl sidebar-transition lg:static dark:border-white/5 dark:bg-slate-900/95 min-h-screen h-full flex flex-col shrink-0",
           isOpen ? "translate-x-0" : "-translate-x-full",
           isCollapsed ? "lg:w-20" : "lg:w-72 lg:translate-x-0",
-          !isOpen && "lg:translate-x-0"
+          !isOpen && "lg:translate-x-0",
         )}
       >
         <div
           className={cn(
             "flex items-center justify-between border-b border-slate-100 dark:border-white/10 shrink-0 transition-all duration-300",
-            isCollapsed ? "h-16 px-2 py-2" : "h-16 px-4 py-2 w-full"
+            isCollapsed ? "h-16 px-2 py-2" : "h-16 px-4 py-2 w-full",
           )}
         >
-          <Link href="/admin" className="w-full flex items-center justify-center group overflow-hidden">
+          <Link
+            href="/admin"
+            className="w-full flex items-center justify-center group overflow-hidden"
+          >
             {!isCollapsed ? (
               <div className="flex items-center justify-center py-1">
                 <img
@@ -528,7 +530,10 @@ export default function AdminSidebar({
                     <span>{group.title}</span>
                     <ChevronLeft
                       size={12}
-                      className={cn("transition-transform duration-200 text-slate-400", isExpanded ? "-rotate-90" : "rotate-0")}
+                      className={cn(
+                        "transition-transform duration-200 text-slate-400",
+                        isExpanded ? "-rotate-90" : "rotate-0",
+                      )}
                     />
                   </button>
                 )}
@@ -537,17 +542,19 @@ export default function AdminSidebar({
                   <div className="space-y-0.5">
                     {visibleItems.map((item) => {
                       // Check if another navigation item has a more specific prefix matching the current route
-                      const hasMoreSpecificMatch = NAV_GROUPS.some(g =>
-                        g.items.some(other =>
-                          other.href !== item.href &&
-                          other.href.length > item.href.length &&
-                          (pathname === other.href || pathname.startsWith(other.href + '/'))
-                        )
+                      const hasMoreSpecificMatch = NAV_GROUPS.some((g) =>
+                        g.items.some(
+                          (other) =>
+                            other.href !== item.href &&
+                            other.href.length > item.href.length &&
+                            (pathname === other.href || pathname.startsWith(other.href + "/")),
+                        ),
                       );
 
-                      const isActive = pathname === item.href ||
-                        (pathname.startsWith(item.href + '/') &&
-                          item.href !== '/admin' &&
+                      const isActive =
+                        pathname === item.href ||
+                        (pathname.startsWith(item.href + "/") &&
+                          item.href !== "/admin" &&
                           !hasMoreSpecificMatch);
 
                       const isPending = pendingHref === item.href;
@@ -561,7 +568,7 @@ export default function AdminSidebar({
                             if (pathname !== item.href) {
                               setPendingHref(item.href);
                             }
-                            if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                            if (typeof window !== "undefined" && window.innerWidth < 1024) {
                               setIsOpen(false);
                             }
                           }}
@@ -569,7 +576,7 @@ export default function AdminSidebar({
                             "group flex items-center gap-3 px-3 py-2 rounded-xl transition-all duration-150 relative",
                             isActive
                               ? "bg-pink-600 text-white shadow-sm shadow-pink-600/30"
-                              : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white"
+                              : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white",
                           )}
                         >
                           <item.icon
@@ -578,21 +585,26 @@ export default function AdminSidebar({
                               "transition-transform shrink-0",
                               isActive
                                 ? "text-white"
-                                : "text-slate-400 dark:text-slate-400 group-hover:text-pink-600 dark:group-hover:text-pink-400"
+                                : "text-slate-400 dark:text-slate-400 group-hover:text-pink-600 dark:group-hover:text-pink-400",
                             )}
                           />
 
                           {!isCollapsed && (
                             <div className="flex items-center justify-between flex-1 min-w-0">
-                              <span className={cn(
-                                "text-sm truncate",
-                                isActive ? "font-semibold text-white" : "font-medium"
-                              )}>
+                              <span
+                                className={cn(
+                                  "text-sm truncate",
+                                  isActive ? "font-semibold text-white" : "font-medium",
+                                )}
+                              >
                                 {item.name}
                               </span>
 
                               {isPending && (
-                                <Loader2 size={13} className="animate-spin text-pink-400 shrink-0 ml-2" />
+                                <Loader2
+                                  size={13}
+                                  className="animate-spin text-pink-400 shrink-0 ml-2"
+                                />
                               )}
                             </div>
                           )}
