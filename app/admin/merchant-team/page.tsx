@@ -14,19 +14,19 @@ export default function MerchantTeamPage() {
   const [members, setMembers] = useState<MerchantMember[]>([]);
   const [userIdInput, setUserIdInput] = useState('');
   const [role, setRole] = useState<MerchantMember['role']>('STAFF_INVENTORY');
-  const [selectedMenus, setSelectedMenus] = useState<string[]>(['dashboard', 'products', 'orders']);
+  const [selectedMenus, setSelectedMenus] = useState<string[]>(['merchant_portal', 'products', 'orders']);
 
   const MENU_OPTIONS = [
-    { key: 'dashboard', label: 'Dashboard' },
-    { key: 'products', label: 'Master Produk' },
-    { key: 'orders', label: 'Order Masuk' },
+    { key: 'merchant_portal', label: 'Dashboard Toko' },
+    { key: 'order_tasks', label: 'Order Tasks' },
+    { key: 'orders', label: 'Semua Pesanan' },
+    { key: 'products', label: 'Produk Saya' },
     { key: 'purchase_orders', label: 'Purchase Orders' },
     { key: 'goods_receipts', label: 'Goods Receipts' },
-    { key: 'stock_transactions', label: 'Stock Transactions' },
-    { key: 'suppliers', label: 'Suppliers' },
-    { key: 'merchant_finance', label: 'Keuangan & Withdraw' },
-    { key: 'merchant_team', label: 'Tim Merchant' },
-    { key: 'profile', label: 'Profile & Toko' },
+    { key: 'stock_transactions', label: 'Mutasi Stok' },
+    { key: 'merchant_finance', label: 'Saldo & Withdraw' },
+    { key: 'merchant_team', label: 'Tim & Akses Staff' },
+    { key: 'profile', label: 'Profil Toko' },
   ];
 
   const toggleMenu = (key: string) => {
@@ -103,6 +103,7 @@ export default function MerchantTeamPage() {
             <option value="STAFF_INVENTORY">STAFF_INVENTORY</option>
             <option value="STAFF_ORDER">STAFF_ORDER</option>
             <option value="STAFF_FINANCE">STAFF_FINANCE</option>
+            <option value="STAFF_MARKETING">STAFF_MARKETING</option>
           </select>
           <Button type="submit" disabled={!selectedId} className="shrink-0">
             <UserPlus className="h-4 w-4 mr-2" /> Tambah Anggota

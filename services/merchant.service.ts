@@ -6,6 +6,8 @@ export interface Merchant {
   slug: string;
   code: string;
   description?: string;
+  logoUrl?: string;
+  bannerUrl?: string;
   status: 'PENDING_REVIEW' | 'ACTIVE' | 'REJECTED' | 'SUSPENDED';
   rejectionReason?: string;
   ownerUserId: number;
@@ -14,11 +16,31 @@ export interface Merchant {
   provinceName?: string;
   picName?: string;
   picPhone?: string;
+  operatingHours?: string;
+  isHolidayMode?: boolean;
   bankName?: string;
   accountNumber?: string;
   accountHolderName?: string;
   commissionRate?: number;
   createdAt?: string;
+}
+
+export interface MerchantWallet {
+  id: number;
+  merchantId: number;
+  availableBalance: number;
+  pendingBalance: number;
+  totalEarned: number;
+  totalWithdrawn: number;
+}
+
+export interface MerchantMember {
+  id: number;
+  merchantId: number;
+  userId: number;
+  role: 'OWNER' | 'MANAGER' | 'STAFF_INVENTORY' | 'STAFF_ORDER' | 'STAFF_FINANCE' | 'STAFF_MARKETING';
+  menuKeys?: string;
+  isActive: boolean;
 }
 
 export interface MerchantWithdrawRequest {
@@ -28,7 +50,7 @@ export interface MerchantWithdrawRequest {
   bankName: string;
   accountNumber: string;
   accountHolderName: string;
-  status: 'PENDING' | 'COMPLETED' | 'REJECTED';
+  status: 'PENDING' | 'APPROVED' | 'PROCESSING' | 'COMPLETED' | 'REJECTED';
   transferProofUrl?: string;
   rejectionReason?: string;
   createdAt?: string;
@@ -60,24 +82,6 @@ export const MerchantService = {
     return res.data?.data ?? res.data;
   },
 };
-
-export interface MerchantWallet {
-  id: number;
-  merchantId: number;
-  availableBalance: number;
-  pendingBalance: number;
-  totalEarned: number;
-  totalWithdrawn: number;
-}
-
-export interface MerchantMember {
-  id: number;
-  merchantId: number;
-  userId: number;
-  role: 'OWNER' | 'MANAGER' | 'STAFF_INVENTORY' | 'STAFF_ORDER' | 'STAFF_FINANCE';
-  menuKeys?: string;
-  isActive: boolean;
-}
 
 export const MerchantPortalService = {
   getMyMerchants: async (): Promise<Merchant[]> => {
