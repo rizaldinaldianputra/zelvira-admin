@@ -483,6 +483,7 @@ export default function AdminSidebar({
 
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     Overview: true,
+    "Approve Tasks": true,
     "Sales & Products": true,
     "Ecommerce Configuration": true,
     "Procurement & Supply": true,

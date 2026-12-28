@@ -62,8 +62,8 @@ export const MerchantService = {
     return res?.content ? res : (res?.data?.content ? res.data : (res?.data?.data ?? res?.data ?? res));
   },
   adminApproveMerchant: async (id: number) => {
-    const res = await api.post(`/merchants/admin/${id}/approve`);
-    return res.data?.data ?? res.data;
+    const res: any = await api.post(`/merchants/admin/${id}/approve`);
+    return res?.data?.data ?? res?.data ?? res;
   },
   adminRejectMerchant: async (id: number, reason: string) => {
     const res: any = await api.post(`/merchants/admin/${id}/reject`, { reason });
@@ -82,8 +82,8 @@ export const MerchantService = {
     return res?.data?.data ?? res?.data ?? res;
   },
   adminListWithdraws: async (status?: string, page = 0, size = 20) => {
-    const res = await api.get('/merchants/admin/withdraws', { params: { status: status || undefined, page, size } });
-    return res.data?.data ?? res.data;
+    const res: any = await api.get('/merchants/admin/withdraws', { params: { status: status || undefined, page, size } });
+    return res?.content ? res : (res?.data?.content ? res.data : (res?.data?.data ?? res?.data ?? res));
   },
   adminApproveWithdraw: async (withdrawId: number, transferProofUrl: string) => {
     const res = await api.post(`/merchants/admin/withdraws/${withdrawId}/approve`, { transferProofUrl });

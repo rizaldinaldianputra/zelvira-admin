@@ -15,6 +15,7 @@ export default function MerchantsAdminPage() {
   const [merchants, setMerchants] = useState<Merchant[]>([]);
   const [withdraws, setWithdraws] = useState<MerchantWithdrawRequest[]>([]);
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState('');
   const [detailOpen, setDetailOpen] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detail, setDetail] = useState<{ merchant?: Merchant; documents?: any[]; wallet?: any } | null>(null);
@@ -26,14 +27,17 @@ export default function MerchantsAdminPage() {
 
   const loadData = async (filter = statusFilter) => {
     setLoading(true);
+    setErrorMsg('');
     try {
       if (tab === 'merchants') {
         const res = await MerchantService.adminListMerchants(filter || undefined);
-        setMerchants(res?.content || []);
+        setMerchants(Array.isArray(res?.content) ? res.content : Array.isArray(res) ? res : []);
       } else {
         const res = await MerchantService.adminListWithdraws(filter || undefined);
-        setWithdraws(res?.content || []);
+        setWithdraws(Array.isArray(res?.content) ? res.content : Array.isArray(res) ? res : []);
       }
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Gagal memuat data. Pastikan Anda login sebagai Super Admin.');
     } finally {
       setLoading(false);
     }
@@ -260,6 +264,12 @@ export default function MerchantsAdminPage() {
               {f.label}
             </Button>
           ))}
+        </div>
+      )}
+
+      {errorMsg && (
+        <div className="rounded-xl border border-red-200 bg-red-50 dark:bg-red-950/30 dark:border-red-900 p-3.5 text-sm text-red-600 dark:text-red-400">
+          {errorMsg}
         </div>
       )}
 
