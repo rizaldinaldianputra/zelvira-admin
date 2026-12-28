@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { ColumnDef } from '@tanstack/react-table';
 import { MerchantService, Merchant, MerchantWithdrawRequest } from '@/services/merchant.service';
+import { CrudTable } from '@/components/admin/crud-table';
 import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Check, X, Store, Wallet } from 'lucide-react';
 
@@ -16,8 +17,7 @@ export default function MerchantsAdminPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const st = params.get('status') || '';
-    setStatusFilter(st);
+    setStatusFilter(params.get('status') || '');
   }, []);
 
   const loadData = async (filter = statusFilter) => {
@@ -65,6 +65,109 @@ export default function MerchantsAdminPage() {
     loadData();
   };
 
+  const merchantColumns = useMemo<ColumnDef<Merchant>[]>(
+    () => [
+      {
+        accessorKey: 'code',
+        header: 'Kode',
+        cell: ({ row }) => <span className="font-mono text-xs">{row.original.code}</span>,
+      },
+      {
+        accessorKey: 'name',
+        header: 'Nama Toko',
+        cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
+      },
+      {
+        accessorKey: 'picName',
+        header: 'PIC',
+        cell: ({ row }) => row.original.picName || '-',
+      },
+      {
+        accessorKey: 'cityName',
+        header: 'Kota',
+        cell: ({ row }) => row.original.cityName || '-',
+      },
+      {
+        accessorKey: 'status',
+        header: 'Status',
+        cell: ({ row }) => (
+          <Badge variant={row.original.status === 'ACTIVE' ? 'default' : 'secondary'}>
+            {row.original.status}
+          </Badge>
+        ),
+      },
+      {
+        id: 'aksi',
+        header: 'Aksi',
+        cell: ({ row }) =>
+          row.original.status === 'PENDING_REVIEW' ? (
+            <div className="flex items-center gap-2">
+              <Button size="sm" onClick={() => handleApproveMerchant(row.original.id)}>
+                <Check className="h-4 w-4 mr-1" /> Approve
+              </Button>
+              <Button size="sm" variant="destructive" onClick={() => handleRejectMerchant(row.original.id)}>
+                <X className="h-4 w-4 mr-1" /> Reject
+              </Button>
+            </div>
+          ) : (
+            <span className="text-xs text-slate-400">-</span>
+          ),
+      },
+    ],
+    [statusFilter]
+  );
+
+  const withdrawColumns = useMemo<ColumnDef<MerchantWithdrawRequest>[]>(
+    () => [
+      {
+        accessorKey: 'id',
+        header: 'ID',
+        cell: ({ row }) => `#${row.original.id}`,
+      },
+      {
+        accessorKey: 'merchantId',
+        header: 'Merchant ID',
+      },
+      {
+        accessorKey: 'amount',
+        header: 'Nominal',
+        cell: ({ row }) => `Rp ${Number(row.original.amount).toLocaleString('id-ID')}`,
+      },
+      {
+        id: 'rekening',
+        header: 'Rekening',
+        cell: ({ row }) => `${row.original.bankName} - ${row.original.accountNumber}`,
+      },
+      {
+        accessorKey: 'status',
+        header: 'Status',
+        cell: ({ row }) => (
+          <Badge variant={row.original.status === 'COMPLETED' ? 'default' : 'secondary'}>
+            {row.original.status}
+          </Badge>
+        ),
+      },
+      {
+        id: 'aksi',
+        header: 'Aksi',
+        cell: ({ row }) =>
+          row.original.status === 'PENDING' ? (
+            <div className="flex items-center gap-2">
+              <Button size="sm" onClick={() => handleApproveWithdraw(row.original.id)}>
+                <Check className="h-4 w-4 mr-1" /> Approve
+              </Button>
+              <Button size="sm" variant="destructive" onClick={() => handleRejectWithdraw(row.original.id)}>
+                <X className="h-4 w-4 mr-1" /> Reject
+              </Button>
+            </div>
+          ) : (
+            <span className="text-xs text-slate-400">-</span>
+          ),
+      },
+    ],
+    [statusFilter]
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -108,94 +211,22 @@ export default function MerchantsAdminPage() {
         </div>
       )}
 
-      {loading ? (
-        <div className="py-12 text-center text-sm text-slate-500">Memuat data...</div>
-      ) : tab === 'merchants' ? (
-        merchants.length === 0 ? (
-          <div className="py-12 text-center text-sm text-slate-500 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-            Belum ada merchant pada filter ini.
-          </div>
-        ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Kode</TableHead>
-                <TableHead>Nama Toko</TableHead>
-                <TableHead>PIC</TableHead>
-                <TableHead>Kota</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Aksi</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {merchants.map((m) => (
-                <TableRow key={m.id}>
-                  <TableCell data-label="Kode" className="font-mono text-xs">{m.code}</TableCell>
-                  <TableCell data-label="Nama Toko" className="font-medium">{m.name}</TableCell>
-                  <TableCell data-label="PIC">{m.picName || '-'}</TableCell>
-                  <TableCell data-label="Kota">{m.cityName || '-'}</TableCell>
-                  <TableCell data-label="Status">
-                    <Badge variant={m.status === 'ACTIVE' ? 'default' : 'secondary'}>{m.status}</Badge>
-                  </TableCell>
-                  <TableCell data-label="Aksi" className="text-right space-x-2">
-                    {m.status === 'PENDING_REVIEW' && (
-                      <>
-                        <Button size="sm" onClick={() => handleApproveMerchant(m.id)}>
-                          <Check className="h-4 w-4 mr-1" /> Approve
-                        </Button>
-                        <Button size="sm" variant="destructive" onClick={() => handleRejectMerchant(m.id)}>
-                          <X className="h-4 w-4 mr-1" /> Reject
-                        </Button>
-                      </>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )
-      ) : withdraws.length === 0 ? (
-        <div className="py-12 text-center text-sm text-slate-500 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-          Belum ada pengajuan withdraw.
-        </div>
+      {tab === 'merchants' ? (
+        <CrudTable
+          columns={merchantColumns}
+          data={merchants}
+          searchKey="name"
+          hasActions={false}
+          isLoading={loading}
+        />
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>ID</TableHead>
-              <TableHead>Merchant ID</TableHead>
-              <TableHead>Nominal</TableHead>
-              <TableHead>Rekening</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Aksi</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {withdraws.map((w) => (
-              <TableRow key={w.id}>
-                <TableCell data-label="ID">#{w.id}</TableCell>
-                <TableCell data-label="Merchant ID">{w.merchantId}</TableCell>
-                <TableCell data-label="Nominal">Rp {Number(w.amount).toLocaleString('id-ID')}</TableCell>
-                <TableCell data-label="Rekening">{w.bankName} - {w.accountNumber}</TableCell>
-                <TableCell data-label="Status">
-                  <Badge variant={w.status === 'COMPLETED' ? 'default' : 'secondary'}>{w.status}</Badge>
-                </TableCell>
-                <TableCell data-label="Aksi" className="text-right space-x-2">
-                  {w.status === 'PENDING' && (
-                    <>
-                      <Button size="sm" onClick={() => handleApproveWithdraw(w.id)}>
-                        <Check className="h-4 w-4 mr-1" /> Approve
-                      </Button>
-                      <Button size="sm" variant="destructive" onClick={() => handleRejectWithdraw(w.id)}>
-                        <X className="h-4 w-4 mr-1" /> Reject
-                      </Button>
-                    </>
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <CrudTable
+          columns={withdrawColumns}
+          data={withdraws}
+          searchKey="bankName"
+          hasActions={false}
+          isLoading={loading}
+        />
       )}
     </div>
   );
