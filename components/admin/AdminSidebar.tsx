@@ -59,13 +59,6 @@ export const NAV_GROUPS = [
         icon: LayoutDashboard,
         menuKey: "dashboard",
       },
-      {
-        name: "Merchants",
-        href: "/admin/merchants",
-        icon: Store,
-        menuKey: "merchants",
-        roleRequired: "ADMIN",
-      },
     ],
   },
 
@@ -246,6 +239,13 @@ export const NAV_GROUPS = [
   {
     title: "Users & Customers",
     items: [
+      {
+        name: "Merchants",
+        href: "/admin/merchants",
+        icon: Store,
+        menuKey: "merchants",
+        roleRequired: "ADMIN",
+      },
       {
         name: "All Users",
         href: "/admin/users",

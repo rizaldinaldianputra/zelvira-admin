@@ -58,8 +58,8 @@ export interface MerchantWithdrawRequest {
 
 export const MerchantService = {
   adminListMerchants: async (status?: string, page = 0, size = 20) => {
-    const res = await api.get('/merchants/admin/list', { params: { status: status || undefined, page, size } });
-    return res.data?.data ?? res.data;
+    const res: any = await api.get('/merchants/admin/list', { params: { status: status || undefined, page, size } });
+    return res?.content ? res : (res?.data?.content ? res.data : (res?.data?.data ?? res?.data ?? res));
   },
   adminApproveMerchant: async (id: number) => {
     const res = await api.post(`/merchants/admin/${id}/approve`);
