@@ -32,6 +32,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     if (typeof window === 'undefined') return false;
     return tokenIsAlive();
   });
+  const [blockedMerchant, setBlockedMerchant] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
 
@@ -47,8 +48,50 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       router.replace(`/login?next=${encodeURIComponent(window.location.pathname)}`);
       return;
     }
+    try {
+      const rawUser = localStorage.getItem('zelixa_user');
+      if (rawUser) {
+        const u = JSON.parse(rawUser);
+        const roles: string[] = Array.isArray(u?.roles) ? u.roles : [];
+        const isAdminUser =
+          roles.includes('ROLE_ADMIN') ||
+          roles.includes('ADMIN') ||
+          u?.role === 'ADMIN' ||
+          u?.role === 'ROLE_ADMIN' ||
+          u?.systemRole?.name === 'ADMIN';
+        const isMerchantOnly =
+          !isAdminUser &&
+          (roles.includes('ROLE_MERCHANT') ||
+            roles.includes('MERCHANT') ||
+            u?.role === 'MERCHANT' ||
+            u?.role === 'ROLE_MERCHANT' ||
+            u?.systemRole?.name === 'MERCHANT');
+        setBlockedMerchant(isMerchantOnly);
+      }
+    } catch {
+      setBlockedMerchant(false);
+    }
     setAuthChecked(true);
   }, [pathname, router]);
+
+  if (blockedMerchant) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-6">
+        <div className="max-w-md w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center space-y-4 shadow-sm">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Akses Khusus Super Admin</h1>
+          <p className="text-sm text-slate-500">
+            Akun Merchant tidak dapat mengakses panel Super Admin. Silakan kelola toko Anda melalui Zelvira Seller Center.
+          </p>
+          <a
+            href={process.env.NEXT_PUBLIC_SELLER_URL || 'https://seller.zelvira.co.id'}
+            className="inline-flex w-full items-center justify-center rounded-xl bg-pink-600 px-5 py-3 text-sm font-semibold text-white hover:bg-pink-500 transition"
+          >
+            Buka Zelvira Seller Center
+          </a>
+        </div>
+      </div>
+    );
+  }
 
   if (!authChecked && typeof window !== 'undefined' && !tokenIsAlive()) {
     return (
