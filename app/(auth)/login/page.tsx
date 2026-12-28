@@ -1,17 +1,9 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { motion } from 'framer-motion';
-import {
-  Shield,
-  Layers,
-  Store,
-  BarChart3,
-  Sparkles,
-  Lock,
-  Cpu,
-} from 'lucide-react';
-import { LoginForm } from '@/components/auth/LoginForm';
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { Shield, Layers, Store, BarChart3, Sparkles, Lock, Cpu } from "lucide-react";
+import { LoginForm } from "@/components/auth/LoginForm";
 
 export default function AdminLoginPage() {
   return (
@@ -52,7 +44,8 @@ export default function AdminLoginPage() {
               </span>
             </h1>
             <p className="text-slate-400 text-sm xl:text-base max-w-lg leading-relaxed">
-              Platform terpadu untuk pengelolaan katalog, inventaris multi-varian, sinkronisasi marketplace TikTok Shop, dan monitoring order secara real-time.
+              Platform terpadu untuk pengelolaan katalog, inventaris multi-varian, sinkronisasi
+              marketplace TikTok Shop, dan monitoring order secara real-time.
             </p>
           </div>
 
@@ -63,8 +56,12 @@ export default function AdminLoginPage() {
                 <Store size={20} />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-white uppercase tracking-wider">Multi-Channel Sync</h4>
-                <p className="text-[11px] text-slate-400">Sinkronisasi produk dan stok otomatis ke TikTok Shop & Marketplace.</p>
+                <h4 className="text-xs font-bold text-white uppercase tracking-wider">
+                  Multi-Channel Sync
+                </h4>
+                <p className="text-[11px] text-slate-400">
+                  Sinkronisasi produk dan stok otomatis ke TikTok Shop & Marketplace.
+                </p>
               </div>
             </div>
 
@@ -73,8 +70,12 @@ export default function AdminLoginPage() {
                 <BarChart3 size={20} />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-white uppercase tracking-wider">Live Analytics & Tasks</h4>
-                <p className="text-[11px] text-slate-400">Antrean verifikasi order, pencetakan resi, dan analisis omset penjualan harian.</p>
+                <h4 className="text-xs font-bold text-white uppercase tracking-wider">
+                  Live Analytics & Tasks
+                </h4>
+                <p className="text-[11px] text-slate-400">
+                  Antrean verifikasi order, pencetakan resi, dan analisis omset penjualan harian.
+                </p>
               </div>
             </div>
 
@@ -83,8 +84,12 @@ export default function AdminLoginPage() {
                 <Lock size={20} />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-white uppercase tracking-wider">Enterprise Security (RBAC)</h4>
-                <p className="text-[11px] text-slate-400">Hak akses terbatas berbasis peran dengan enkripsi sesi berstandar tinggi.</p>
+                <h4 className="text-xs font-bold text-white uppercase tracking-wider">
+                  Enterprise Security (RBAC)
+                </h4>
+                <p className="text-[11px] text-slate-400">
+                  Hak akses terbatas berbasis peran dengan enkripsi sesi berstandar tinggi.
+                </p>
               </div>
             </div>
           </div>
@@ -108,7 +113,9 @@ export default function AdminLoginPage() {
             <div className="h-8 w-8 rounded-xl bg-pink-500 flex items-center justify-center text-white">
               <Shield size={16} />
             </div>
-            <span className="text-2xl font-black uppercase italic tracking-tighter text-white">zelvira</span>
+            <span className="text-2xl font-black uppercase italic tracking-tighter text-white">
+              zelvira
+            </span>
             <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-400 border border-pink-500/30">
               Admin
             </span>
