@@ -83,6 +83,13 @@ export const NAV_GROUPS = [
         icon: PackageCheck,
         menuKey: "receipt_tasks",
       },
+      {
+        name: "Approve Merchant",
+        href: "/admin/merchants?status=PENDING_REVIEW",
+        icon: ShieldCheck,
+        menuKey: "merchant_approval",
+        roleRequired: "ADMIN",
+      },
     ],
   },
 
