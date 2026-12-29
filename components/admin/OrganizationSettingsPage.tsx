@@ -13,7 +13,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import {
   Building2, MapPin, Phone, Mail, Instagram, Facebook,
   Youtube, Twitter, Play, Apple, Map, Globe, Save, Loader2,
-  Smartphone, ChevronDown,
+  Smartphone, ChevronDown, Upload, Trash2, ImageIcon,
   Linkedin
 } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
@@ -39,6 +39,7 @@ const orgSchema = z.object({
   originSubdistrictId: z.string().optional().nullable(),
   originLocationName: z.string().optional().nullable(),
   logoUrl: z.string().optional().nullable(),
+  bannerUrl: z.string().optional().nullable(),
 });
 
 type OrgFormValues = z.infer<typeof orgSchema>;
@@ -46,6 +47,7 @@ type OrgFormValues = z.infer<typeof orgSchema>;
 export default function OrganizationSettingsPage() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [uploadingField, setUploadingField] = useState<'logoUrl' | 'bannerUrl' | null>(null);
   const [provinces, setProvinces] = useState<any[]>([]);
   const [cities, setCities] = useState<any[]>([]);
   const [districts, setDistricts] = useState<any[]>([]);
@@ -68,6 +70,7 @@ export default function OrganizationSettingsPage() {
       latitude: 0,
       longitude: 0,
       logoUrl: '',
+      bannerUrl: '',
     },
   });
 
@@ -111,6 +114,33 @@ export default function OrganizationSettingsPage() {
     loadData();
   }, []);
 
+  const handleImageUpload = async (field: 'logoUrl' | 'bannerUrl', file?: File) => {
+    if (!file) return;
+    setUploadingField(field);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res: any = await apiClient.post('/v1/upload', fd);
+      const url = res?.url ?? res?.data?.url ?? res?.data ?? res?.path;
+      if (!url || typeof url !== 'string') {
+        throw new Error('URL hasil upload tidak ditemukan.');
+      }
+      form.setValue(field, url, { shouldDirty: true });
+      toast({
+        title: 'Upload Berhasil',
+        description: `${field === 'logoUrl' ? 'Logo' : 'Banner'} siap disimpan. Klik Simpan Perubahan.`,
+      });
+    } catch (error: any) {
+      toast({
+        title: 'Gagal Upload',
+        description: error?.message || 'Gagal mengunggah gambar',
+        variant: 'destructive',
+      });
+    } finally {
+      setUploadingField(null);
+    }
+  };
+
   const onSubmit = async (values: OrgFormValues) => {
     setIsLoading(true);
     try {
@@ -142,8 +172,102 @@ export default function OrganizationSettingsPage() {
 
       <div className="rounded-2xl border border-pink-200/70 dark:border-pink-900/50 bg-pink-50/70 dark:bg-pink-950/20 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-pink-800 dark:text-pink-200">
         <span>
-          <strong>Sinkron Otomatis Merchant #1 (Zelvira Official):</strong> Perubahan nama toko, alamat, lokasi asal pengiriman (origin ongkir), telepon, dan logo di halaman ini otomatis diterapkan ke Merchant ID 1.
+          <strong>Sinkron Otomatis Merchant #1 (Zelvira Official):</strong> Perubahan nama toko, logo, banner etalase, alamat, lokasi asal pengiriman (origin ongkir), dan telepon di halaman ini otomatis diterapkan ke Merchant ID 1.
         </span>
+      </div>
+
+      {/* LOGO & BANNER MERCHANT #1 */}
+      <div className="bg-white/60 dark:bg-slate-900/60 p-8 rounded-[3rem] border border-white/20 shadow-sm backdrop-blur-xl space-y-5">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-2xl bg-pink-100 dark:bg-pink-900/30 flex items-center justify-center text-pink-600">
+            <ImageIcon size={20} />
+          </div>
+          <div>
+            <h3 className="text-lg font-black text-slate-900 dark:text-white uppercase">Logo & Banner Toko (Merchant #1)</h3>
+            <p className="text-xs text-slate-400">Otomatis tampil di etalase Zelvira Official.</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-700 dark:text-slate-200">Logo Toko</span>
+              <div className="flex items-center gap-2">
+                {form.watch('logoUrl') && (
+                  <button
+                    type="button"
+                    onClick={() => form.setValue('logoUrl', '')}
+                    className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30"
+                    title="Hapus logo"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl bg-pink-50 dark:bg-pink-950/30 px-3 py-1.5 text-xs font-bold text-pink-600 hover:bg-pink-100 transition">
+                  <Upload className="h-3.5 w-3.5" />
+                  {uploadingField === 'logoUrl' ? 'Mengunggah...' : 'Upload Logo'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    disabled={uploadingField !== null}
+                    onChange={(e) => handleImageUpload('logoUrl', e.target.files?.[0])}
+                  />
+                </label>
+              </div>
+            </div>
+            {form.watch('logoUrl') ? (
+              <img
+                src={form.watch('logoUrl') || ''}
+                alt="Logo Toko"
+                className="h-24 w-24 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 bg-slate-50"
+              />
+            ) : (
+              <div className="h-24 w-24 rounded-2xl bg-slate-100 dark:bg-white/5 flex items-center justify-center text-[11px] text-slate-400">
+                Belum ada logo
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-700 dark:text-slate-200">Banner Etalase</span>
+              <div className="flex items-center gap-2">
+                {form.watch('bannerUrl') && (
+                  <button
+                    type="button"
+                    onClick={() => form.setValue('bannerUrl', '')}
+                    className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30"
+                    title="Hapus banner"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl bg-pink-50 dark:bg-pink-950/30 px-3 py-1.5 text-xs font-bold text-pink-600 hover:bg-pink-100 transition">
+                  <Upload className="h-3.5 w-3.5" />
+                  {uploadingField === 'bannerUrl' ? 'Mengunggah...' : 'Upload Banner'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    disabled={uploadingField !== null}
+                    onChange={(e) => handleImageUpload('bannerUrl', e.target.files?.[0])}
+                  />
+                </label>
+              </div>
+            </div>
+            {form.watch('bannerUrl') ? (
+              <img
+                src={form.watch('bannerUrl') || ''}
+                alt="Banner Etalase"
+                className="h-24 w-full rounded-2xl object-cover border border-slate-200 dark:border-slate-700 bg-slate-50"
+              />
+            ) : (
+              <div className="h-24 w-full rounded-2xl bg-slate-100 dark:bg-white/5 flex items-center justify-center text-[11px] text-slate-400">
+                Belum ada banner
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
       <Form {...form}>
