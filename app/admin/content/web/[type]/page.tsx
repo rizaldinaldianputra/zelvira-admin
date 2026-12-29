@@ -113,6 +113,12 @@ export default function WebContentTypeListPage({ params }: PageProps) {
   const [isCatalogLoading, setIsCatalogLoading] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [customBadge, setCustomBadge] = useState('');
+  const [promoPrice, setPromoPrice] = useState('');
+  const [promoDiscountType, setPromoDiscountType] = useState<'PERCENT' | 'FIXED_AMOUNT'>('PERCENT');
+  const [promoDiscountValue, setPromoDiscountValue] = useState('');
+  const [promoCouponCode, setPromoCouponCode] = useState('');
+  const [promoCouponDesc, setPromoCouponDesc] = useState('');
+  const [promoEndDate, setPromoEndDate] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
   // Check URL query param ?tag= on mount
@@ -176,6 +182,12 @@ export default function WebContentTypeListPage({ params }: PageProps) {
   const handleOpenPicker = () => {
     setSelectedProduct(null);
     setCustomBadge(SECTION_CONFIGS[activeTab].defaultBadge);
+    setPromoPrice('');
+    setPromoDiscountType('PERCENT');
+    setPromoDiscountValue('');
+    setPromoCouponCode('');
+    setPromoCouponDesc('');
+    setPromoEndDate('');
     setIsPickerOpen(true);
   };
 
@@ -189,7 +201,7 @@ export default function WebContentTypeListPage({ params }: PageProps) {
     const targetTag = activeTab === 'ALL' ? 'BEST_SELLER' : activeTab;
     setIsSaving(true);
     try {
-      await ContentService.createItem({
+      const payload: any = {
         type: 'FEATURED_PRODUCTS',
         platform: 'WEB',
         productId: selectedProduct.id,
@@ -198,7 +210,18 @@ export default function WebContentTypeListPage({ params }: PageProps) {
         title: selectedProduct.name,
         imageUrl: selectedProduct.imageUrl || (selectedProduct as any).img,
         isActive: true,
-      } as any);
+      };
+      if (targetTag === 'SALE') {
+        if (promoPrice.trim()) payload.price = Number(promoPrice);
+        if (promoDiscountValue.trim()) {
+          payload.discountType = promoDiscountType;
+          payload.discountValue = Number(promoDiscountValue);
+        }
+        if (promoCouponCode.trim()) payload.ctaText = promoCouponCode.trim().toUpperCase();
+        if (promoCouponDesc.trim()) payload.subtitle = promoCouponDesc.trim();
+        if (promoEndDate.trim()) payload.endDate = new Date(promoEndDate).toISOString();
+      }
+      await ContentService.createItem(payload);
 
       toast({
         title: 'Berhasil Ditambahkan',
@@ -795,6 +818,87 @@ export default function WebContentTypeListPage({ params }: PageProps) {
           {/* Configuration Area for Selected Product */}
           {selectedProduct && (
             <div className="mt-3 pt-3 border-t border-slate-100 dark:border-white/10 space-y-3">
+              {activeTab === 'SALE' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl border border-rose-200/70 bg-rose-50/40 dark:bg-rose-950/20 dark:border-rose-900/40 p-3">
+                  <div>
+                    <label className="text-[10px] font-black uppercase tracking-wider text-rose-600 mb-1 block">
+                      Custom Harga Promo (Rp)
+                    </label>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={promoPrice}
+                      onChange={(e) => setPromoPrice(e.target.value)}
+                      placeholder="Kosongkan jika pakai diskon"
+                      className="h-9 text-xs rounded-xl bg-white dark:bg-white/5 border-rose-200"
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <div className="w-28">
+                      <label className="text-[10px] font-black uppercase tracking-wider text-rose-600 mb-1 block">
+                        Tipe Diskon
+                      </label>
+                      <select
+                        value={promoDiscountType}
+                        onChange={(e) => setPromoDiscountType(e.target.value as 'PERCENT' | 'FIXED_AMOUNT')}
+                        className="h-9 w-full rounded-xl border border-rose-200 bg-white dark:bg-white/5 px-2 text-xs font-semibold"
+                      >
+                        <option value="PERCENT">Persen (%)</option>
+                        <option value="FIXED_AMOUNT">Potong (Rp)</option>
+                      </select>
+                    </div>
+                    <div className="flex-1">
+                      <label className="text-[10px] font-black uppercase tracking-wider text-rose-600 mb-1 block">
+                        Nilai Diskon
+                      </label>
+                      <Input
+                        type="number"
+                        min={0}
+                        value={promoDiscountValue}
+                        onChange={(e) => setPromoDiscountValue(e.target.value)}
+                        placeholder={promoDiscountType === 'PERCENT' ? 'Contoh: 20' : 'Contoh: 25000'}
+                        className="h-9 text-xs rounded-xl bg-white dark:bg-white/5 border-rose-200"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1 block">
+                      Kode Kupon Promo (Opsional)
+                    </label>
+                    <Input
+                      type="text"
+                      value={promoCouponCode}
+                      onChange={(e) => setPromoCouponCode(e.target.value.toUpperCase())}
+                      placeholder="Contoh: ZELVIRASALE"
+                      className="h-9 text-xs font-mono uppercase rounded-xl bg-white dark:bg-white/5 border-slate-200"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1 block">
+                      Keterangan Kupon (Opsional)
+                    </label>
+                    <Input
+                      type="text"
+                      value={promoCouponDesc}
+                      onChange={(e) => setPromoCouponDesc(e.target.value)}
+                      placeholder="Contoh: Diskon ekstra 15% tanpa min. order"
+                      className="h-9 text-xs rounded-xl bg-white dark:bg-white/5 border-slate-200"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1 block">
+                      Batas Waktu Promo / Countdown (Opsional)
+                    </label>
+                    <Input
+                      type="datetime-local"
+                      value={promoEndDate}
+                      onChange={(e) => setPromoEndDate(e.target.value)}
+                      className="h-9 text-xs rounded-xl bg-white dark:bg-white/5 border-slate-200"
+                    />
+                  </div>
+                </div>
+              )}
+
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                 <div className="flex-1">
                   <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1 block">
