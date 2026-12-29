@@ -128,7 +128,7 @@ export default function OrganizationSettingsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-black text-slate-900 dark:text-white uppercase tracking-tight">Organization Config</h1>
-          <p className="text-slate-400 text-sm font-medium">Kelola identitas merek, kontak, dan sosial media toko Anda.</p>
+          <p className="text-slate-400 text-sm font-medium">Kelola identitas merek, kontak, sosial media, sekaligus profil Merchant Resmi (ID: 1).</p>
         </div>
         <Button
           onClick={form.handleSubmit(onSubmit)}
@@ -138,6 +138,12 @@ export default function OrganizationSettingsPage() {
           {isLoading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
           Simpan Perubahan
         </Button>
+      </div>
+
+      <div className="rounded-2xl border border-pink-200/70 dark:border-pink-900/50 bg-pink-50/70 dark:bg-pink-950/20 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-pink-800 dark:text-pink-200">
+        <span>
+          <strong>Sinkron Otomatis Merchant #1 (Zelvira Official):</strong> Perubahan nama toko, alamat, lokasi asal pengiriman (origin ongkir), telepon, dan logo di halaman ini otomatis diterapkan ke Merchant ID 1.
+        </span>
       </div>
 
       <Form {...form}>
