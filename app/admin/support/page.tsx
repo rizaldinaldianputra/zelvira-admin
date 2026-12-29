@@ -15,7 +15,7 @@ export default function SupportChatPage() {
   } = useSupportRooms();
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-96px)] w-full min-h-[540px] gap-3">
+    <div className="flex flex-col h-[calc(100dvh-132px)] max-h-[calc(100dvh-132px)] w-full overflow-hidden gap-3">
       <div className="shrink-0 flex items-center justify-between px-1">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-2xl bg-pink-500/10 flex items-center justify-center text-pink-600">
